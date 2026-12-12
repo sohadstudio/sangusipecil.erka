@@ -1,0 +1,3550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#146c49" />
+  <title>Portal Wali Santri - Sangu Pecil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Library QRCode untuk generate QRIS Dinamis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    // Proteksi langsung: wajib melewati login.html jika belum ada sesi
+    (function () {
+      try {
+        const raw = localStorage.getItem('atm_santri_wali_session_v1') || sessionStorage.getItem('atm_santri_wali_session_v1');
+        const sess = JSON.parse(raw || 'null');
+        if (!sess || !sess.nis || (!sess.token && !sess.pin)) {
+          window.location.replace('login.html');
+        }
+      } catch (e) {
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+  <style>
+    .kas-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+    :root {
+      --green-header: #18724f;
+      --green-dark: #0b4630;
+      --green-card: #116244;
+      --green-box: #0a462f;
+      --green-mid: #166549;
+      --green-main: #1b7a58;
+      --green-soft: #eaf6f1;
+      --green-border: #bfe5d5;
+      --ink: #111827;
+      --muted: #6b7280;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --line: #e5e7eb;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body,
+    button,
+    input,
+    select,
+    textarea {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .f-group {
+      margin-bottom: 14px;
+    }
+
+    .f-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .f-input,
+    .f-select {
+      width: 100%;
+      padding: 11.5px 13px;
+      border-radius: 13px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .f-input:focus,
+    .f-select:focus {
+      background: #ffffff;
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 3px rgba(27, 122, 88, 0.14);
+    }
+
+    /* ================= UPLOAD BUKTI TRANSFER ================= */
+    .upload-dropzone {
+      position: relative;
+      border: 1.5px dashed #9ca3af;
+      border-radius: 14px;
+      background: #f9fafb;
+      padding: 16px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .upload-dropzone:hover {
+      border-color: var(--green-main);
+      background: var(--green-soft);
+    }
+
+    .upload-dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-main);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      margin: 0 auto 8px;
+    }
+
+    .upload-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .upload-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .bukti-preview-box {
+      margin-top: 10px;
+      border: 1px solid var(--green-border);
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .bukti-preview-box img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .btn-hapus-bukti {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12.5px 16px;
+      border: none;
+      border-radius: 13px;
+      background: var(--green-main);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-wa-secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 16px;
+      border: 1.5px solid #16a34a;
+      border-radius: 13px;
+      background: #f0fdf4;
+      color: #15803d;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-wa-secondary:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-logout {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12.5px 16px;
+      border: 1.5px solid #fecaca;
+      border-radius: 13px;
+      background: #fef2f2;
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-logout:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .alert-box.err {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .alert-box.ok {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid var(--green-border);
+    }
+
+    /* ================= INFO PEMBAYARAN & QRIS DINAMIS ================= */
+    .payment-info-card {
+      margin-top: 10px;
+      margin-bottom: 14px;
+      padding: 12px 13px;
+      border-radius: 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .payment-info-card h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .payment-info-card p {
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 4px;
+    }
+
+    .qris-header-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .qris-header-inline img {
+      height: 20px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    /* ================= STICKY TOP HEADER ================= */
+    .sticky-header-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, #1b7854 0%, #146646 100%);
+      box-shadow: 0 4px 14px rgba(11, 70, 48, 0.16);
+    }
+
+    .top-header {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-brand-logo {
+      height: 36px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .sapaan-bar {
+      width: 100%;
+      margin: 0 0 16px 0;
+      padding: 2px 2px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .greet-text-wrap {
+      min-width: 0;
+    }
+
+    .greet-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .greet-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      color: #166549;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease;
+    }
+
+    .header-status-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* ================= CONTAINER UTAMA ================= */
+    .wali-container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+    }
+
+    /* ================= KARTU UTAMA SANTRI & SALDO ================= */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(6, 78, 59, 0.72) 0%, transparent 55%),
+        linear-gradient(135deg, #167550 0%, #0d5036 58%, #083b27 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 12px 26px rgba(17, 98, 68, 0.2);
+      margin-bottom: 16px;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -42px;
+      right: -34px;
+      width: 155px;
+      height: 155px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.065);
+      pointer-events: none;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      bottom: -58px;
+      left: -28px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+    }
+
+    .hero-top,
+    .hero-stats-grid {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hero-left-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-name-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 3px;
+    }
+
+    .hero-santri-name {
+      font-size: clamp(20px, 5vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-saldo-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 3px;
+    }
+
+    .hero-saldo-amount {
+      font-size: clamp(22px, 5.5vw, 27px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .hero-avatar-square {
+      width: 92px;
+      height: 92px;
+      border-radius: 12px;
+      background: rgba(6, 48, 32, 0.86);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #a7f3d0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .hero-avatar-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hero-stat-box {
+      background: rgba(6, 48, 32, 0.76);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 11px 6px;
+      text-align: center;
+      color: #ffffff;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .hero-stat-box:hover {
+      background: rgba(4, 37, 25, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .stat-title {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .stat-sub {
+      font-size: 8.5px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.2;
+    }
+
+    /* ================= SECTION CARD & MENU CEPAT ================= */
+    .section-card {
+      background: var(--card);
+      border: 1px solid #edf0f4;
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: 0 4px 18px rgba(17, 24, 39, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-link {
+      border: none;
+      background: transparent;
+      color: var(--green-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 8px;
+    }
+
+    .menu-item {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+      padding: 2px;
+    }
+
+    .menu-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      transition: transform 0.15s;
+    }
+
+    .menu-item:hover .menu-icon {
+      transform: translateY(-2px);
+    }
+
+    .ic-purple { background: #f3e8ff; color: #7e22ce; }
+    .ic-green  { background: #dcfce7; color: #15803d; }
+    .ic-slate  { background: #f1f5f9; color: #1e293b; }
+    .ic-amber  { background: #fef3c7; color: #b45309; }
+    .ic-blue   { background: #e0f2fe; color: #0369a1; }
+    .ic-rose   { background: #ffe4e6; color: #be123c; }
+    .ic-teal   { background: #ccfbf1; color: #0f766e; }
+    .ic-indigo { background: #e0e7ff; color: #4338ca; }
+
+    .menu-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.25;
+    }
+
+    /* ================= LIST RIWAYAT, SETOR TUNAI & SYAHRIAH ================= */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border-color: var(--green-border);
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .tx-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .tx-badge.in {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .tx-badge.out {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .tx-badge.kas {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .row-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .row-right {
+     display: flex;
+     flex-direction: column;
+     align-items: flex-end;
+     white-space: normal;
+     flex-shrink: 0;
+    }
+
+    .kas-status-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .btn-bayar-kas {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--green-main);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s;
+    }
+
+    .btn-bayar-kas:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-bukti-kas {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-bukti-kas:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-bukti-kas i {
+      color: var(--green-main);
+    }
+
+    .btn-kwitansi-kas {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-kwitansi-kas:hover {
+      background: #dcfce7;
+      border-color: #86efac;
+    }
+
+    .btn-lihat-bukti {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .pill.err { background: #fee2e2; color: #991b1b; }
+
+    .rekening-box {
+      background: var(--green-soft);
+      border: 1px dashed var(--green-main);
+      border-radius: 15px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--green-dark);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--green-main);
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    /* ================= PROFIL SANTRI ================= */
+    .profile-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 14px;
+    }
+
+    .profile-avatar-lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 2.5px solid var(--green-main);
+      color: var(--green-dark);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .profile-nis {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 12px;
+      font-size: 12.5px;
+    }
+
+    .profile-item-label {
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .profile-item-val {
+      color: var(--ink);
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* ================= MODAL PENGATURAN, BAYAR, BUKTI & KWITANSI ================= */
+    .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+  overflow-y: auto;
+}
+
+    @media (min-width: 540px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      animation: popUp 0.18s ease-out;
+    }
+
+    .modal-card.kwitansi-card {
+      max-width: 680px;
+    }
+
+    @keyframes popUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    .modal-info-pill {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .kwitansi-preview-frame {
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f9fafb;
+      padding: 8px;
+    }
+
+    .kwitansi-preview-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .kwitansi-save-note {
+      margin: 12px 0 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #1f2937;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .kwitansi-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn-kwitansi-tutup {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #374151;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-kwitansi-unduh {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      background: #15803d;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* STRUK / KWITANSI DIGITAL SYAHRIAH */
+    .receipt-box {
+      background: #ffffff;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 6px 0 14px;
+    }
+
+    .receipt-head {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .receipt-badge-lunas {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 12px;
+      padding: 5px 0;
+    }
+
+    .receipt-row span:first-child {
+      color: #64748b;
+    }
+
+    .receipt-row span:last-child {
+      color: #0f172a;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .receipt-img-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #e2e8f0;
+      text-align: center;
+    }
+
+    .receipt-img-wrap img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    /* ================= BOTTOM NAVIGATION ================= */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -6px 20px rgba(17, 24, 39, 0.05);
+      z-index: 30;
+    }
+
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      padding: 7px 4px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn i {
+      font-size: 16px;
+    }
+
+    .nav-btn.active {
+      color: var(--green-dark);
+      background: var(--green-soft);
+    }
+  </style>
+</head>
+  <body>
+
+  <!-- ================= STICKY TOP HEADER (LOGO PUTIH) ================= -->
+  <div class="sticky-header-wrap">
+    <header class="top-header">
+      <img
+        class="header-brand-logo"
+        src="https://raw.githubusercontent.com/sohadstudio/asetsangupecil/main/sangupecilputih.png"
+        alt="Sangu Pecil"
+      />
+      <button id="waliStatusKartu" type="button" class="header-status-pill" title="Ketuk untuk memperbarui data">
+        REFRESH
+      </button>
+    </header>
+  </div>
+
+  <!-- ================= DASHBOARD WALI SANTRI ================= -->
+  <main id="dashboardView" class="wali-container">
+
+    <div id="statusAlert" class="alert-box err hidden" style="margin-top:0; margin-bottom:14px;"></div>
+
+    <!-- TAB 1: BERANDA (KARTU UTAMA + MENU CEPAT + AKTIVITAS) -->
+    <section id="tabBeranda">
+      <!-- SAPAAN WALI SANTRI DI BAWAH HEADER -->
+      <div class="sapaan-bar">
+        <div class="greet-text-wrap">
+          <div class="greet-sub">Assalamu'alaikum, Wali Santri</div>
+          <div id="waliNamaSantri" class="greet-name">-</div>
+        </div>
+      </div>
+
+      <!-- KARTU UTAMA HIJAU GELAP ABSTRAK -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-left-info">
+            <div class="hero-name-label">
+              <i class="fa-solid fa-user"></i> Nama:
+            </div>
+            <div id="waliCardNamaSantri" class="hero-santri-name">-</div>
+
+            <div class="hero-saldo-label">
+              <i class="fa-solid fa-wallet"></i> Saldo Sangu Pecil
+            </div>
+            <div id="waliSaldo" class="hero-saldo-amount">Rp 0</div>
+          </div>
+
+          <div class="hero-avatar-square">
+            <img id="waliFoto" src="" alt="Foto Santri" class="hidden" />
+            <span id="waliInisial">SN</span>
+          </div>
+        </div>
+
+        <!-- 3 KOTAK METRIK BAWAH -->
+        <div class="hero-stats-grid">
+          <button type="button" class="hero-stat-box" id="btnStatLimit">
+            <span class="stat-title">Limit Harian:</span>
+            <span id="waliLimitHarian" class="stat-val">Rp 0</span>
+            <span class="stat-sub">Ubah limit harian anak</span>
+          </button>
+
+          <button type="button" class="hero-stat-box" data-jump="riwayat" data-filter="TARIK">
+            <span class="stat-title">Sisa Limit:</span>
+            <span id="waliSisaLimit" class="stat-val">Rp 0</span>
+            <span class="stat-sub">Cek Pengeluaran anak</span>
+          </button>
+
+          <button type="button" class="hero-stat-box" id="btnStatTunggakan">
+            <span class="stat-title">Tagihan Syahriah:</span>
+            <span id="waliTunggakan" class="stat-val">Rp 0</span>
+            <span class="stat-sub">Cek tagihan syahriah</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MENU CEPAT -->
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title">Menu Cepat</span>
+        </div>
+
+        <div class="menu-grid">
+          <button type="button" class="menu-item" data-jump="riwayat" data-filter="ALL">
+            <span class="menu-icon ic-purple"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            <span class="menu-label">Riwayat Transaksi</span>
+          </button>
+
+          <button type="button" class="menu-item" data-jump="topup">
+            <span class="menu-icon ic-green"><i class="fa-solid fa-circle-plus"></i></span>
+            <span class="menu-label">Setor Tunai</span>
+          </button>
+
+          <button type="button" class="menu-item" data-jump="statusTopup">
+            <span class="menu-icon ic-slate"><i class="fa-solid fa-hourglass-half"></i></span>
+            <span class="menu-label">Status Setor Tunai</span>
+          </button>
+
+          <button type="button" class="menu-item" id="btnOpenKasModal">
+            <span class="menu-icon ic-amber"><i class="fa-solid fa-calendar-check"></i></span>
+            <span class="menu-label">Syahriah Bulanan</span>
+          </button>
+
+          <button type="button" class="menu-item" id="btnQuickLimit">
+            <span class="menu-icon ic-blue"><i class="fa-solid fa-sliders"></i></span>
+            <span class="menu-label">Ubah Limit</span>
+          </button>
+
+          <button type="button" class="menu-item" id="btnQuickPin">
+            <span class="menu-icon ic-rose"><i class="fa-solid fa-key"></i></span>
+            <span class="menu-label">Ubah PIN</span>
+          </button>
+
+          <button type="button" class="menu-item" id="btnQuickBantuan">
+            <span class="menu-icon ic-teal"><i class="fa-brands fa-whatsapp"></i></span>
+            <span class="menu-label">Bantuan Pengurus</span>
+          </button>
+
+          <button type="button" class="menu-item" data-jump="profile">
+            <span class="menu-icon ic-indigo"><i class="fa-solid fa-id-card"></i></span>
+            <span class="menu-label">Profil</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- AKTIVITAS TERBARU -->
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Aktivitas Terbaru</span>
+          <button type="button" class="section-link" data-jump="riwayat" data-filter="ALL">Lihat Semua</button>
+        </div>
+        <div id="listAktivitasTerbaru">
+          <p class="row-sub">Belum ada riwayat transaksi untuk santri ini.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RIWAYAT (FULL HALAMAN) -->
+    <section id="tabRiwayat" class="section-card hidden">
+      <div class="section-head">
+        <span class="section-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Riwayat Tarik, Setor Tunai &amp; Bayar Syahriah</span>
+        <span id="countMutasi" style="font-size:11.5px; color:var(--muted); font-weight:700;">0 Transaksi</span>
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="filter-pill active" data-riwayat-filter="ALL">Semua</button>
+        <button type="button" class="filter-pill" data-riwayat-filter="SETOR">Setor Tunai</button>
+        <button type="button" class="filter-pill" data-riwayat-filter="TARIK">Tarik Tunai</button>
+        <button type="button" class="filter-pill" data-riwayat-filter="SYAHRIAH">Bayar Syahriah</button>
+      </div>
+
+      <div id="listMutasiWali">
+        <p class="row-sub">Belum ada riwayat transaksi.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETOR TUNAI (DENGAN UPLOAD BUKTI TRANSFER OTOMATIS KE DRIVE) -->
+    <section id="tabTopup" class="hidden">
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title"><i class="fa-solid fa-circle-plus" style="color:var(--green-main);"></i> Pengajuan Setor Tunai Saldo</span>
+        </div>
+
+        <div class="rekening-box">
+          <strong>Info Pembayaran Bendahara Pondok:</strong><br />
+          Pilih nominal, metode pembayaran, dan unggah bukti transfer di bawah ini. Biaya admin <strong>Rp 2.000 per Rp 50.000</strong> (berlaku kelipatan) otomatis ditambahkan ke total tagihan Setor Tunai.
+        </div>
+
+        <form id="formTopupWali">
+          <div class="f-group">
+            <label class="f-label" for="topupNominal">Nominal Setor Tunai (Rp) *</label>
+            <input id="topupNominal" class="f-input" type="number" min="5000" step="1000" placeholder="Contoh: 100000" required />
+            <div class="quick-chips">
+              <button type="button" class="chip" data-amt="50000">Rp 50.000</button>
+              <button type="button" class="chip" data-amt="100000">Rp 100.000</button>
+              <button type="button" class="chip" data-amt="200000">Rp 200.000</button>
+              <button type="button" class="chip" data-amt="500000">Rp 500.000</button>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="topupMetode">Metode Pembayaran *</label>
+            <select id="topupMetode" class="f-select" required>
+              <option value="">Pilih Metode Pembayaran *</option>
+              <option value="Transfer SeaBank">Transfer SeaBank</option>
+              <option value="DANA / E-Wallet">DANA / E-Wallet</option>
+              <option value="QRIS">QRIS</option>
+            </select>
+
+            <!-- Kartu Info Rekening / E-Wallet / QRIS Dinamis -->
+            <div id="topupPaymentInfo" class="payment-info-card hidden"></div>
+            <div id="topupQrisContainer" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- INPUT UPLOAD BUKTI TRANSFER -->
+          <div class="f-group">
+            <label class="f-label" for="topupBuktiFile">Unggah Bukti Transfer / Screenshot *</label>
+            <div id="uploadDropzone" class="upload-dropzone">
+              <input id="topupBuktiFile" type="file" accept="image/*" required />
+              <div class="upload-icon-circle">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+              <div class="upload-title">Ketuk untuk pilih foto bukti transfer</div>
+              <div class="upload-sub">Format JPG, PNG, WEBP • Otomatis dikompres agar cepat</div>
+            </div>
+
+            <div id="buktiPreviewBox" class="bukti-preview-box hidden">
+              <img id="buktiPreviewImg" src="" alt="Preview Bukti Transfer" />
+              <button type="button" id="btnHapusBukti" class="btn-hapus-bukti">
+                <i class="fa-solid fa-trash-can"></i> Hapus / Ganti Foto
+              </button>
+            </div>
+          </div>
+
+          <button id="btnKirimTopup" class="btn-primary" type="submit">
+            <i class="fa-solid fa-paper-plane"></i> Ajukan Setor Tunai
+          </button>
+
+          <p style="font-size: 11.5px; color: #475569; text-align: center; line-height: 1.45; margin-top: 12px; margin-bottom: 2px;">
+            Butuh konfirmasi cepat ke bendahara pondok? Klik tombol <strong>Konfirmasi Pengurus</strong> di bawah setelah mengajukan.
+          </p>
+
+          <button id="btnKonfirmasiPengurus" class="btn-wa-secondary" type="button">
+            <i class="fa-brands fa-whatsapp"></i> Konfirmasi Pengurus
+          </button>
+
+          <div id="topupAlert" class="alert-box hidden"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- HALAMAN STATUS SETOR TUNAI (FULL HALAMAN) -->
+    <section id="tabStatusTopup" class="section-card hidden">
+      <div class="section-head">
+        <span class="section-title"><i class="fa-solid fa-hourglass-half" style="color:var(--warn);"></i> Status Pengajuan Setor Tunai</span>
+        <button type="button" class="section-link" data-jump="topup">+ Ajukan Baru</button>
+      </div>
+      <div id="listTopupWali">
+        <p class="row-sub">Belum ada riwayat pengajuan setor tunai.</p>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROFILE SANTRI (FULL HALAMAN) -->
+    <section id="tabProfile" class="section-card hidden">
+      <div class="section-head">
+        <span class="section-title"><i class="fa-solid fa-user-graduate" style="color:var(--green-main);"></i> Profile Santri</span>
+        <span id="profStatusBadge" class="pill ok">AKTIF</span>
+      </div>
+
+      <div class="profile-hero">
+        <div class="profile-avatar-lg">
+          <img id="profFoto" src="" alt="Foto Santri" class="hidden" />
+          <span id="profInisial">SN</span>
+        </div>
+        <div id="profNamaHeader" class="profile-name">-</div>
+        <div id="profNisHeader" class="profile-nis">NIS: -</div>
+      </div>
+
+      <div class="profile-list">
+        <div class="profile-item">
+          <span class="profile-item-label">Nama Lengkap</span>
+          <span id="profNama" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">NIS</span>
+          <span id="profNis" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Kamar</span>
+          <span id="profKamar" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Kelas Sekolah</span>
+          <span id="profKelas" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Nama Ayah</span>
+          <span id="profNamaAyah" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Nama Ibu</span>
+          <span id="profNamaIbu" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">No. HP Ortu / Wali</span>
+          <span id="profNoHp" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Alamat</span>
+          <span id="profAlamat" class="profile-item-val">-</span>
+        </div>
+      </div>
+
+      <div class="rekening-box" style="margin-top: 16px; margin-bottom: 0; text-align: center;">
+        Hubungi Pengurus untuk mengubah data profil santri dengan klik <strong>Bantuan Pengurus</strong> di menu.
+      </div>
+
+      <button id="btnLogoutWali" type="button" class="btn-logout">
+        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+      </button>
+    </section>
+
+    <!-- HALAMAN SYAHRIAH BULANAN (FULL HALAMAN) -->
+    <section id="tabKas" class="section-card hidden">
+      <div class="section-head">
+        <span class="section-title"><i class="fa-solid fa-file-invoice-dollar" style="color:var(--green-main);"></i> Status Syahriah Bulanan Santri</span>
+        <span id="summaryKasWali" style="font-size:11.5px; color:var(--green-mid); font-weight:800;">0 Lunas</span>
+      </div>
+      <div id="listKasWali">
+        <p class="row-sub">Belum ada data tagihan syahriah bulanan.</p>
+      </div>
+    </section>
+
+    <!-- NAVIGASI BAWAH -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama Wali">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-btn active" data-tab="beranda">
+          <i class="fa-solid fa-house"></i>
+          <span>Beranda</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="riwayat">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Riwayat</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="topup">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Setor Tunai</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="profile">
+          <i class="fa-solid fa-user"></i>
+          <span>Profile</span>
+        </button>
+      </div>
+    </nav>
+  </main>
+    <!-- ================= MODAL UBAH LIMIT HARIAN ================= -->
+  <div id="modalLimit" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title"><i class="fa-solid fa-sliders" style="color:var(--green-main);"></i> Ubah Limit Harian Anak</span>
+        <button type="button" class="modal-close" data-close-modal="modalLimit"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-info-pill">
+        Limit harian saat ini: <strong id="modalLimitCurrent">Rp 0</strong>
+      </div>
+
+      <form id="formUbahLimit">
+        <div class="f-group">
+          <label class="f-label" for="inputLimitBaru">Nominal Limit Harian Baru (Rp) *</label>
+          <input id="inputLimitBaru" class="f-input" type="number" min="0" step="1000" placeholder="Contoh: 25000" required />
+          <div class="quick-chips">
+            <button type="button" class="chip limit-chip" data-limit="15000">Rp 15.000</button>
+            <button type="button" class="chip limit-chip" data-limit="20000">Rp 20.000</button>
+            <button type="button" class="chip limit-chip" data-limit="30000">Rp 30.000</button>
+            <button type="button" class="chip limit-chip" data-limit="50000">Rp 50.000</button>
+          </div>
+        </div>
+
+        <button id="btnSimpanLimit" type="submit" class="btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Limit
+        </button>
+        <div id="limitAlert" class="alert-box hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL UBAH PIN ANAK ================= -->
+  <div id="modalPin" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title"><i class="fa-solid fa-key" style="color:var(--danger);"></i> Ubah PIN Santri</span>
+        <button type="button" class="modal-close" data-close-modal="modalPin"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-info-pill">
+        PIN digunakan santri untuk transaksi ATM dan login Portal Wali. Gunakan 4–6 digit angka yang mudah diingat.
+      </div>
+
+      <form id="formUbahPin">
+        <div class="f-group">
+          <label class="f-label" for="inputPinLama">PIN Lama *</label>
+          <input id="inputPinLama" class="f-input" type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN saat ini" required />
+        </div>
+
+        <div class="f-group">
+          <label class="f-label" for="inputPinBaru">PIN Baru (4–6 Digit Angka) *</label>
+          <input id="inputPinBaru" class="f-input" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="Contoh: 123456" required />
+        </div>
+
+        <div class="f-group">
+          <label class="f-label" for="inputPinKonfirmasi">Konfirmasi PIN Baru *</label>
+          <input id="inputPinKonfirmasi" class="f-input" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="Ulangi PIN baru" required />
+        </div>
+
+        <button id="btnSimpanPin" type="submit" class="btn-primary">
+          <i class="fa-solid fa-shield-halved"></i> Simpan PIN Baru
+        </button>
+        <div id="pinAlert" class="alert-box hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL BAYAR SYAHRIAH ================= -->
+  <div id="modalBayarKas" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title"><i class="fa-solid fa-calendar-check" style="color:var(--green-main);"></i> Pembayaran Syahriah</span>
+        <button type="button" class="modal-close" data-close-modal="modalBayarKas"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-info-pill">
+        Tagihan Syahriah: <strong id="kasModalPeriode">-</strong><br />
+        Nominal Syahriah: <strong id="kasModalNominal">Rp 0</strong>
+      </div>
+
+      <form id="formBayarKas">
+        <div class="f-group">
+          <label class="f-label" for="kasMetodeBayar">Metode Pembayaran *</label>
+          <select id="kasMetodeBayar" class="f-select" required>
+            <option value="Potong Saldo Sangu Pecil">Potong Saldo Sangu Pecil</option>
+            <option value="Transfer SeaBank">Transfer SeaBank</option>
+            <option value="DANA / E-Wallet">DANA / E-Wallet</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+
+          <!-- Kartu Info Rekening / E-Wallet / QRIS Dinamis untuk Syahriah -->
+          <div id="kasPaymentInfo" class="payment-info-card hidden"></div>
+          <div id="kasQrisContainer" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- UNGGAH BUKTI TRANSFER SYAHRIAH (HANYA TAMPIL UNTUK SEABANK, DANA, QRIS) -->
+        <div id="kasBuktiGroup" class="f-group hidden">
+          <label class="f-label" for="kasBuktiFile">Unggah Bukti Transfer / Screenshot *</label>
+          <div id="kasUploadDropzone" class="upload-dropzone">
+            <input id="kasBuktiFile" type="file" accept="image/*" />
+            <div class="upload-icon-circle">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div class="upload-title">Ketuk untuk pilih foto bukti transfer</div>
+            <div class="upload-sub">Format JPG, PNG, WEBP • Otomatis dikompres agar cepat</div>
+          </div>
+
+          <div id="kasBuktiPreviewBox" class="bukti-preview-box hidden">
+            <img id="kasBuktiPreviewImg" src="" alt="Preview Bukti Transfer Syahriah" />
+            <button type="button" id="btnHapusKasBukti" class="btn-hapus-bukti">
+              <i class="fa-solid fa-trash-can"></i> Hapus / Ganti Foto
+            </button>
+          </div>
+        </div>
+
+        <button id="btnProsesBayarKas" type="submit" class="btn-primary">
+          <i class="fa-solid fa-check-circle"></i> Bayar Syahriah Sekarang
+        </button>
+        <p id="kasWaHint" style="font-size: 11.5px; color: #475569; text-align: center; line-height: 1.45; margin-top: 12px; margin-bottom: 2px;">
+          Silahkan konfirmasi transfer Anda ke pengurus dengan kirim bukti screenshot transfer Anda ke pengurus dengan klik <strong>Konfirmasi Pengurus</strong> di bawah.
+        </p>
+        <button id="btnWaKasPengurus" type="button" class="btn-wa-secondary">
+          <i class="fa-brands fa-whatsapp"></i> Konfirmasi Pembayaran via WA
+        </button>
+
+        <div id="kasBayarAlert" class="alert-box hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL BUKTI BAYAR SYAHRIAH ================= -->
+  <div id="modalBuktiKas" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Bukti Bayar Syahriah</span>
+        <button type="button" class="modal-close" data-close-modal="modalBuktiKas"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="receipt-box">
+        <div class="receipt-head">
+          <div class="receipt-badge-lunas"><i class="fa-solid fa-circle-check"></i> PEMBAYARAN LUNAS</div>
+          <div style="font-size:14px; font-weight:800; color:#0f172a;">Sangu Pecil • PPS. NU Raden Keunyeup</div>
+          <div id="buktiKasIdTrx" style="font-size:11px; color:#64748b; margin-top:2px;">ID: -</div>
+        </div>
+
+        <div class="receipt-row">
+          <span>Nama Santri</span>
+          <span id="buktiKasNama">-</span>
+        </div>
+        <div class="receipt-row">
+          <span>NIS</span>
+          <span id="buktiKasNis">-</span>
+        </div>
+        <div class="receipt-row">
+          <span>Periode Syahriah</span>
+          <span id="buktiKasPeriode">-</span>
+        </div>
+        <div class="receipt-row">
+          <span>Nominal Bayar</span>
+          <span id="buktiKasNominal" style="color:var(--green-main); font-size:13.5px;">Rp 0</span>
+        </div>
+        <div class="receipt-row">
+          <span>Metode Pembayaran</span>
+          <span id="buktiKasMetode">-</span>
+        </div>
+        <div class="receipt-row">
+          <span>Waktu Lunas</span>
+          <span id="buktiKasTanggal">-</span>
+        </div>
+
+        <div id="buktiKasFotoWrap" class="receipt-img-wrap hidden">
+          <div style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:8px;">Foto Bukti Transfer:</div>
+          <img id="buktiKasFotoImg" src="" alt="Bukti Transfer Syahriah" />
+          <div style="margin-top:8px;">
+            <a id="buktiKasDriveLink" href="#" target="_blank" rel="noopener" class="btn-lihat-bukti">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Gambar Penuh di Drive
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= POPUP KWITANSI SYAHRIAH (SVG -> PNG) ================= -->
+  <div id="modalKwitansiSyahriah" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="judulModalKwitansi">
+    <div class="modal-card kwitansi-card">
+      <div class="modal-head">
+        <span id="judulModalKwitansi" class="modal-title">
+          <i class="fa-solid fa-file-invoice" style="color:#15803d;"></i> Kwitansi Pembayaran Syahriah
+        </span>
+        <button type="button" class="modal-close" data-close-modal="modalKwitansiSyahriah" aria-label="Tutup popup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="kwitansi-preview-frame">
+        <img id="imgPratinjauKwitansi" alt="Pratinjau Kwitansi Pembayaran Syahriah" />
+      </div>
+
+      <p class="kwitansi-save-note">
+        <strong>Simpan Kwitansi:</strong> Silakan unduh gambar kwitansi ini sebagai bukti sah pembayaran syahriah santri.
+      </p>
+
+      <div class="kwitansi-actions">
+        <button type="button" id="btnUnduhKwitansiPng" class="btn-kwitansi-unduh">
+          <i class="fa-solid fa-download"></i> Unduh Kwitansi
+        </button>
+      </div>
+    </div>
+  </div>
+    <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzmF1tEUXWsAP6YNHXnj9mrXXZS12dzJ301GK_j3eawmDSsHnSQglh34PYY84Jajfp-/exec';
+    const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
+    const PENGURUS_WA_NUMBER = '6285111311421';
+
+    const BULAN_MAP = {
+      januari: 1, jan: 1,
+      februari: 2, feb: 2,
+      maret: 3, mar: 3,
+      april: 4, apr: 4,
+      mei: 5,
+      juni: 6, jun: 6,
+      juli: 7, jul: 7,
+      agustus: 8, agu: 8, agt: 8,
+      september: 9, sep: 9,
+      oktober: 10, okt: 10,
+      november: 11, nov: 11,
+      desember: 12, des: 12
+    };
+    function formatTanggalPendek(rawStr) {
+      const teks = String(rawStr || '').trim();
+      if (!teks || teks === '-') return '-';
+
+      return teks.replace(
+        /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/g,
+        (match, tgl, namaBulan, thn) => {
+          const blnAngka = BULAN_MAP[String(namaBulan).toLowerCase()];
+          if (!blnAngka) return match;
+          return `${Number(tgl)}/${blnAngka}/${thn}`;
+        }
+      );
+    }
+    function readWaliSession() {
+      try {
+        const rawLocal = localStorage.getItem(WALI_SESSION_KEY);
+        const rawSess = sessionStorage.getItem(WALI_SESSION_KEY);
+        const raw = rawLocal || rawSess;
+        const parsed = JSON.parse(raw || 'null');
+        if (!parsed || !parsed.nis || (!parsed.token && !parsed.pin)) {
+          window.location.replace('login.html');
+          return null;
+        }
+        return {
+          nis: String(parsed.nis).trim(),
+          token: String(parsed.token || '').trim(),
+          pin: String(parsed.pin || '').trim(),
+          remember: rawLocal !== null
+        };
+      } catch (_) {
+        window.location.replace('login.html');
+        return null;
+      }
+    }
+
+    let currentSession = readWaliSession();
+
+    function saveWaliSession(updatedData) {
+      if (!currentSession) return;
+      const payload = JSON.stringify({
+        nis: currentSession.nis,
+        token: currentSession.token,
+        remember: currentSession.remember,
+        cachedData: updatedData || waliState
+      });
+      if (currentSession.remember) {
+        localStorage.setItem(WALI_SESSION_KEY, payload);
+      } else {
+        sessionStorage.setItem(WALI_SESSION_KEY, payload);
+      }
+    }
+
+    let riwayatFilter = 'ALL';
+    let selectedKasItem = null;
+    let compressedBuktiBase64 = '';
+    let compressedKasBuktiBase64 = '';
+    let waliState = {
+      santri: null,
+      riwayat: [],
+      topup: [],
+      kas_bulanan: []
+    };
+
+    const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    /* =====================================================================
+       PEMBANTU FORMAT TANGGAL & TERBILANG UNTUK KWITANSI SYAHRIAH
+    ===================================================================== */
+    function formatTanggalKwitansi(input) {
+      if (!input) {
+        return new Date().toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+      if (input instanceof Date && !isNaN(input)) {
+        return input.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+      const str = String(input).trim();
+      const parsed = new Date(str);
+      if (!isNaN(parsed) && /^\d{4}-\d{2}-\d{2}/.test(str)) {
+        return parsed.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+      return str;
+    }
+
+    function angkaKeTerbilang(angka) {
+      const num = Math.floor(Math.abs(Number(angka) || 0));
+      if (num === 0) return 'Nol Rupiah';
+
+      const satuan = [
+        '', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima',
+        'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'
+      ];
+
+      function konversi(n) {
+        if (n < 12) return satuan[n];
+        if (n < 20) return satuan[n - 10] + ' Belas';
+        if (n < 100) return satuan[Math.floor(n / 10)] + ' Puluh' + (n % 10 ? ' ' + konversi(n % 10) : '');
+        if (n < 200) return 'Seratus' + (n % 100 ? ' ' + konversi(n % 100) : '');
+        if (n < 1000) return satuan[Math.floor(n / 100)] + ' Ratus' + (n % 100 ? ' ' + konversi(n % 100) : '');
+        if (n < 2000) return 'Seribu' + (n % 1000 ? ' ' + konversi(n % 1000) : '');
+        if (n < 1000000) return konversi(Math.floor(n / 1000)) + ' Ribu' + (n % 1000 ? ' ' + konversi(n % 1000) : '');
+        if (n < 1000000000) return konversi(Math.floor(n / 1000000)) + ' Juta' + (n % 1000000 ? ' ' + konversi(n % 1000000) : '');
+        return konversi(Math.floor(n / 1000000000)) + ' Miliar' + (n % 1000000000 ? ' ' + konversi(n % 1000000000) : '');
+      }
+
+      return konversi(num).replace(/\s+/g, ' ').trim() + ' Rupiah';
+    }
+
+    function escapeXml(teks) {
+      return String(teks ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    /* =====================================================================
+       GENERATOR STRING SVG KWITANSI (FONT TIMES NEW ROMAN)
+    ===================================================================== */
+    function buatStringSvgKwitansi(data) {
+      const lebar = 1200;
+      const tinggi = 680;
+      const fontUtama = "'Times New Roman', Times, Georgia, serif";
+
+      const noKwitansi = escapeXml(data.noKwitansi || '-');
+      const namaSantri = escapeXml(data.namaSantri || '-');
+      const nisSantri = escapeXml(data.nisSantri || '-');
+      const kamarSantri = escapeXml(data.kamarSantri || '-');
+      const kelasSantri = escapeXml(data.kelasSantri || '-');
+      const periodeSyahriah = escapeXml(data.periodeSyahriah || '-');
+      const metodeBayar = escapeXml(data.metodeBayar || 'Potong Saldo Sangu Pecil');
+      const tanggalBayar = escapeXml(data.tanggalBayar || '-');
+      const nominalAngka = escapeXml(formatRp(data.nominal || 0));
+      const nominalTerbilang = escapeXml(angkaKeTerbilang(data.nominal || 0));
+
+      return `
+<svg xmlns="http://www.w3.org/2000/svg" width="${lebar}" height="${tinggi}" viewBox="0 0 ${lebar} ${tinggi}">
+  <defs>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14532d" />
+      <stop offset="100%" stop-color="#15803d" />
+    </linearGradient>
+  </defs>
+
+  <!-- Latar belakang kertas kwitansi -->
+  <rect x="0" y="0" width="${lebar}" height="${tinggi}" fill="#ffffff" />
+
+  <!-- Bingkai luar & dalam -->
+  <rect x="24" y="24" width="${lebar - 48}" height="${tinggi - 48}" rx="12" fill="none" stroke="#15803d" stroke-width="3" />
+  <rect x="32" y="32" width="${lebar - 64}" height="${tinggi - 64}" rx="8" fill="none" stroke="#bbf7d0" stroke-width="1.5" />
+
+  <!-- Kop / Header Kwitansi -->
+  <rect x="32" y="32" width="${lebar - 64}" height="118" rx="8" fill="url(#headerGrad)" />
+  <text x="72" y="78" fill="#ffffff" font-family="${fontUtama}" font-size="30" font-weight="bold" letter-spacing="1">
+    KWITANSI PEMBAYARAN SYAHRIAH
+  </text>
+  <text x="72" y="114" fill="#dcfce7" font-family="${fontUtama}" font-size="20">
+    Sangu Pecil • PPS. NU Raden Keunyeup
+  </text>
+
+  <!-- Stempel / Badge LUNAS di kanan atas -->
+  <g transform="translate(930, 56)">
+    <rect x="0" y="0" width="200" height="68" rx="8" fill="#ffffff" />
+    <rect x="5" y="5" width="190" height="58" rx="5" fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="6,3" />
+    <text x="100" y="34" text-anchor="middle" fill="#15803d" font-family="${fontUtama}" font-size="24" font-weight="bold">
+      LUNAS
+    </text>
+    <text x="100" y="54" text-anchor="middle" fill="#166534" font-family="${fontUtama}" font-size="14">
+      TERVERIFIKASI
+    </text>
+  </g>
+
+  <!-- Baris Nomor Kwitansi & Tanggal -->
+  <text x="72" y="192" fill="#374151" font-family="${fontUtama}" font-size="19">
+    <tspan font-weight="bold">No. Kwitansi:</tspan> ${noKwitansi}
+  </text>
+  <text x="1128" y="192" text-anchor="end" fill="#374151" font-family="${fontUtama}" font-size="19">
+    <tspan font-weight="bold">Tanggal Bayar:</tspan> ${tanggalBayar}
+  </text>
+
+  <line x1="72" y1="212" x2="1128" y2="212" stroke="#d1d5db" stroke-width="1.5" />
+
+  <!-- Detail Pembayaran -->
+  <text x="72" y="256" fill="#111827" font-family="${fontUtama}" font-size="21">
+    <tspan font-weight="bold">Telah Terima Dari</tspan>
+  </text>
+  <text x="315" y="256" fill="#111827" font-family="${fontUtama}" font-size="21">: ${namaSantri} (NIS: ${nisSantri})</text>
+
+  <text x="72" y="298" fill="#111827" font-family="${fontUtama}" font-size="21">
+    <tspan font-weight="bold">Kamar / Kelas</tspan>
+  </text>
+  <text x="315" y="298" fill="#111827" font-family="${fontUtama}" font-size="21">: Kamar ${kamarSantri} / Kelas ${kelasSantri}</text>
+
+  <text x="72" y="340" fill="#111827" font-family="${fontUtama}" font-size="21">
+    <tspan font-weight="bold">Pembayaran Syahriah</tspan>
+  </text>
+  <text x="315" y="340" fill="#111827" font-family="${fontUtama}" font-size="21">: Periode ${periodeSyahriah}</text>
+
+  <text x="72" y="382" fill="#111827" font-family="${fontUtama}" font-size="21">
+    <tspan font-weight="bold">Metode Pembayaran</tspan>
+  </text>
+  <text x="315" y="382" fill="#111827" font-family="${fontUtama}" font-size="21">: ${metodeBayar}</text>
+
+  <!-- Kotak Nominal & Terbilang -->
+  <rect x="72" y="412" width="1056" height="96" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
+  <text x="98" y="452" fill="#166534" font-family="${fontUtama}" font-size="28" font-weight="bold">
+    Jumlah: ${nominalAngka}
+  </text>
+  <text x="98" y="486" fill="#1f2937" font-family="${fontUtama}" font-size="18" font-style="italic">
+    Terbilang: ${nominalTerbilang}
+  </text>
+
+  <!-- Catatan Kaki & Tanda Tangan -->
+  <text x="72" y="558" fill="#4b5563" font-family="${fontUtama}" font-size="16" font-style="italic">
+    * Kwitansi digital resmi Portal Wali Santri Sangu Pecil.
+  </text>
+  <text x="72" y="584" fill="#4b5563" font-family="${fontUtama}" font-size="16" font-style="italic">
+    * Harap simpan kwitansi ini sebagai bukti sah pembayaran syahriah.
+  </text>
+
+  <text x="985" y="556" text-anchor="middle" fill="#111827" font-family="${fontUtama}" font-size="19">
+    Bendahara / Pengurus
+  </text>
+  <line x1="875" y1="612" x2="1095" y2="612" stroke="#374151" stroke-width="1.2" />
+  <text x="985" y="632" text-anchor="middle" fill="#374151" font-family="${fontUtama}" font-size="16">
+    PPS. NU Raden Keunyeup
+  </text>
+</svg>`.trim();
+    }
+
+    /* =====================================================================
+       KONVERSI SVG -> PNG & POPUP PRATINJAU + UNDUH
+    ===================================================================== */
+    let dataUrlKwitansiSaatIni = '';
+    let namaFileKwitansiSaatIni = 'Kwitansi-Syahriah.png';
+
+    function konversiSvgKePngDataUrl(svgString, lebar = 1200, tinggi = 680) {
+      return new Promise((resolve, reject) => {
+        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = lebar;
+            canvas.height = tinggi;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, lebar, tinggi);
+            ctx.drawImage(img, 0, 0, lebar, tinggi);
+            const pngDataUrl = canvas.toDataURL('image/png');
+            URL.revokeObjectURL(url);
+            resolve(pngDataUrl);
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+
+        img.src = url;
+      });
+    }
+
+    async function bukaKwitansiSyahriah(itemKas) {
+      const s = waliState.santri || currentSession || {};
+      const periode = `${itemKas.bulan || '-'} ${itemKas.tahun || '2026'}`;
+      const noKwitansi = itemKas.id_trx || `SYH-${s.nis || 'SN'}-${String(itemKas.bulan || 'BLN').toUpperCase()}-${itemKas.tahun || '2026'}`;
+      const metodeBayar = itemKas.metode_bayar || (itemKas.bukti_url ? 'Transfer / E-Wallet' : 'Potong Saldo Sangu Pecil');
+      const tanggalBayar = formatTanggalKwitansi(itemKas.tanggal_bayar);
+
+      const svgString = buatStringSvgKwitansi({
+        noKwitansi,
+        namaSantri: s.nama || '-',
+        nisSantri: s.nis || '-',
+        kamarSantri: s.kamar || '-',
+        kelasSantri: s.kelas_sekolah || s.kelas || '-',
+        periodeSyahriah: periode,
+        metodeBayar,
+        tanggalBayar,
+        nominal: Number(itemKas.nominal || 0)
+      });
+
+      const pngDataUrl = await konversiSvgKePngDataUrl(svgString, 1200, 680);
+      dataUrlKwitansiSaatIni = pngDataUrl;
+
+      const safePeriode = periode.replace(/[^a-zA-Z0-9_-]+/g, '-');
+      const safeNama = String(s.nama || 'Santri').trim().replace(/[^a-zA-Z0-9_-]+/g, '-');
+      namaFileKwitansiSaatIni = `Kwitansi-Syahriah-${safeNama}-${safePeriode}.png`;
+
+      const imgPreview = document.getElementById('imgPratinjauKwitansi');
+      if (imgPreview) {
+        imgPreview.src = pngDataUrl;
+      }
+
+      openModal('modalKwitansiSyahriah');
+    }
+
+    function unduhKwitansiPng() {
+      if (!dataUrlKwitansiSaatIni) return;
+      const link = document.createElement('a');
+      link.href = dataUrlKwitansiSaatIni;
+      link.download = namaFileKwitansiSaatIni;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    document.getElementById('btnUnduhKwitansiPng').addEventListener('click', unduhKwitansiPng);
+      /* HITUNG BIAYA ADMIN SETOR TUNAI: RP 2.000 PER RP 50.000 BERLAKU KELIPATAN */
+    function hitungBiayaAdminTopup(nominal) {
+      const nom = Number(nominal || 0);
+      if (nom <= 0) return 0;
+      const kelipatan = Math.ceil(nom / 50000);
+      return kelipatan * 2000;
+    }
+
+    /* =====================================================================
+       KOMPRESI GAMBAR BUKTI TRANSFER SEBELUM DIKIRIM KE APPS SCRIPT
+    ===================================================================== */
+    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('File harus berupa gambar (JPG, PNG, WEBP).'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => reject(new Error('Gagal memproses file gambar.'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =====================================================================
+       KONFIGURASI & GENERATOR QRIS DINAMIS + INFO REKENING
+    ===================================================================== */
+    var QRIS_STATIS_SANGU =
+      "00020101021126570011ID.DANA.WWW011893600915303746748402090374674840303UMI" +
+      "51440014ID.CO.QRIS.WWW0215ID10266507252490303UMI5204481453033605802ID" +
+      "5925Sangu Pecil (PPS. NU RK),6006Serang6105421956304D867";
+
+    function hitungCRC16(str) {
+      var crc = 0xFFFF;
+      for (var c = 0; c < str.length; c++) {
+        crc ^= str.charCodeAt(c) << 8;
+        for (var i = 0; i < 8; i++) {
+          if (crc & 0x8000) {
+            crc = (crc << 1) ^ 0x1021;
+          } else {
+            crc = crc << 1;
+          }
+        }
+      }
+      var hex = (crc & 0xFFFF).toString(16).toUpperCase();
+      return ("0000" + hex).slice(-4);
+    }
+
+    function buatStringQRISDinamis(nominal) {
+      var qris = QRIS_STATIS_SANGU.slice(0, -4);
+      qris = qris.replace("010211", "010212");
+
+      var nominalStr = Math.round(nominal).toString();
+      var panjangNominal = ("00" + nominalStr.length).slice(-2);
+      var tagNominal = "54" + panjangNominal + nominalStr;
+
+      var posisiNegara = qris.indexOf("5802ID");
+      var qrisBaru = qris.slice(0, posisiNegara) + tagNominal + qris.slice(posisiNegara);
+
+      return qrisBaru + hitungCRC16(qrisBaru);
+    }
+
+    /* FUNGSI SALIN NOMOR REKENING / E-WALLET (ANTI GAGAL) */
+    function salinKeClipboard(teks, onSukses) {
+      var bersih = String(teks || '').replace(/[^0-9]/g, '');
+      if (!bersih) return;
+
+      function pakaiFallback() {
+        try {
+          var textarea = document.createElement('textarea');
+          textarea.value = bersih;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+
+          var berhasil = document.execCommand('copy');
+          document.body.removeChild(textarea);
+
+          if (berhasil && typeof onSukses === 'function') {
+            onSukses();
+          }
+        } catch (err) {
+          prompt('Salin nomor di bawah ini secara manual:', bersih);
+        }
+      }
+
+      if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(bersih).then(function () {
+          if (typeof onSukses === 'function') onSukses();
+        }).catch(function () {
+          pakaiFallback();
+        });
+      } else {
+        pakaiFallback();
+      }
+    }
+
+    /* DELEGASI KLIK UNTUK TOMBOL SALIN REKENING / E-WALLET */
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.btn-salin-bayar');
+      if (!btn) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      var nomor = btn.getAttribute('data-copy') || '';
+      salinKeClipboard(nomor, function () {
+        var teksAwal = btn.getAttribute('data-label-awal') || 'Salin';
+        btn.setAttribute('data-label-awal', teksAwal);
+        btn.textContent = 'Tersalin!';
+        btn.style.backgroundColor = '#16a34a';
+
+        setTimeout(function () {
+          btn.textContent = teksAwal;
+          btn.style.backgroundColor = '#111111';
+        }, 2000);
+      });
+    });
+
+    /* RENDER QRIS DINAMIS MODULAR (BISA DIPAKAI DI SETOR TUNAI & MODAL SYAHRIAH) */
+    var qrisTimers = {};
+
+    function renderQRISWidget(options) {
+      var containerId = options.containerId;
+      var selectId = options.selectId;
+      var angkaTotal = Number(options.nominal || 0);
+      var prefix = options.prefix || 'topup';
+      var ctaLabel = options.ctaLabel || 'Ajukan Setor Tunai';
+
+      var qrisContainer = document.getElementById(containerId);
+      var paySelect = document.getElementById(selectId);
+      if (!qrisContainer || !paySelect) return;
+
+      if (qrisTimers[prefix]) {
+        clearInterval(qrisTimers[prefix]);
+        qrisTimers[prefix] = null;
+      }
+
+      qrisContainer.innerHTML = '';
+      if (paySelect.value !== 'QRIS') return;
+
+      if (angkaTotal <= 0) {
+        qrisContainer.innerHTML =
+          '<div style="max-width:300px; margin:0 auto; padding:10px 12px; border-radius:10px; background:#fff8e6; border:1px solid #f0c36d; color:#7a4f01; font-size:12px; font-weight:600; text-align:center;">' +
+            'Masukkan nominal terlebih dahulu untuk memunculkan kode QRIS otomatis.' +
+          '</div>';
+        return;
+      }
+
+      var stringQR = buatStringQRISDinamis(angkaTotal);
+      var durasiDetik = 5 * 60; // 5 menit
+      var waktuBerakhir = Date.now() + (durasiDetik * 1000);
+
+      var timerBarId = prefix + '-qris-timer-bar';
+      var countdownId = prefix + '-qris-countdown-text';
+      var cardWrapId = prefix + '-qris-card-wrapper';
+      var canvasId = prefix + '-qris-canvas';
+      var btnUnduhId = prefix + '-btn-unduh-qris';
+      var expiredBoxId = prefix + '-qris-expired-box';
+      var btnRefreshId = prefix + '-btn-refresh-qris';
+
+      qrisContainer.innerHTML =
+        '<div id="' + prefix + '-qris-dynamic-box">' +
+          '<div id="' + timerBarId + '" style="max-width:300px; margin:0 auto 8px auto; padding:8px 12px; border-radius:8px; background:#fff8e6; border:1px solid #f0c36d; color:#7a4f01; font-size:12px; font-weight:600; text-align:center;">' +
+            'Batas waktu bayar QRIS: <span id="' + countdownId + '" style="font-weight:800; color:#b42318;">05:00</span>' +
+          '</div>' +
+          '<div id="' + cardWrapId + '">' +
+            '<div style="position:relative; width:100%; max-width:300px; aspect-ratio: 715 / 1000; margin:0 auto; background-color:#ffffff; background-image:url(\'https://raw.githubusercontent.com/sohadstudio/assets/refs/heads/main/background%20qris.png\'); background-size:100% 100%; background-position:center; background-repeat:no-repeat; border:1px solid #dcdcdc; border-radius:10px; box-sizing:border-box; overflow:hidden; text-align:center;">' +
+              '<div style="position:absolute; top:14.5%; left:0; width:100%; line-height:1.25;">' +
+                '<div style="font-weight:800; font-size:15px; color:#000000; letter-spacing:0.2px;">SANGU PECIL (PPS. NU RK)</div>' +
+                '<div style="font-size:10px; color:#555555; margin-top:2px;">NMID: ID1026650725249</div>' +
+                '<div style="font-size:12.5px; color:#141414; margin-top:8px;">Nominal Tagihan: <b style="font-weight:800; font-size:14px; color:#000000;">Rp ' + angkaTotal.toLocaleString('id-ID') + '</b></div>' +
+              '</div>' +
+              '<div style="position:absolute; top:32.5%; left:50%; transform:translateX(-50%); width:66%; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;">' +
+                '<div id="' + canvasId + '" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:center; margin-top:10px;">' +
+              '<button type="button" id="' + btnUnduhId + '" style="width:100%; max-width:300px; background-color:#111111; color:#ffffff; border:none; padding:10px 16px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box;">' +
+                'Unduh QRIS' +
+              '</button>' +
+            '</div>' +
+            '<div style="font-size:11px; color:#555; margin-top:8px; text-align:center; line-height:1.4;">Scan langsung atau klik <b>Unduh QRIS</b> untuk bayar lewat DANA, GoPay, ShopeePay, OVO, atau M-Banking. Nominal otomatis terkunci. Setelah bayar, unggah bukti dan klik <b>' + ctaLabel + '</b>.</div>' +
+          '</div>' +
+          '<div id="' + expiredBoxId + '" style="display:none; max-width:300px; margin:10px auto 0 auto; padding:14px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; text-align:center;">' +
+            '<div style="font-size:13px; font-weight:700; color:#991b1b; margin-bottom:6px;">Waktu QRIS (5 menit) telah habis</div>' +
+            '<div style="font-size:11.5px; color:#7f1d1d; margin-bottom:10px;">Silakan buat ulang kode QRIS jika Anda belum menyelesaikan pembayaran.</div>' +
+            '<button type="button" id="' + btnRefreshId + '" style="width:100%; background-color:#111111; color:#ffffff; border:none; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">Buat Ulang QRIS</button>' +
+          '</div>' +
+        '</div>';
+
+      var canvasEl = document.getElementById(canvasId);
+      if (canvasEl && typeof QRCode !== 'undefined') {
+        canvasEl.innerHTML = '';
+        new QRCode(canvasEl, {
+          text: stringQR,
+          width: 185,
+          height: 185,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      function updateCountdown() {
+        var sisaMs = waktuBerakhir - Date.now();
+        var sisaDetik = Math.max(0, Math.ceil(sisaMs / 1000));
+        var menit = Math.floor(sisaDetik / 60);
+        var detik = sisaDetik % 60;
+        var teksWaktu = ('0' + menit).slice(-2) + ':' + ('0' + detik).slice(-2);
+
+        var countdownEl = document.getElementById(countdownId);
+        if (countdownEl) countdownEl.textContent = teksWaktu;
+
+        if (sisaDetik <= 0) {
+          clearInterval(qrisTimers[prefix]);
+          qrisTimers[prefix] = null;
+
+          var cardWrapper = document.getElementById(cardWrapId);
+          var expiredBox = document.getElementById(expiredBoxId);
+          var timerBar = document.getElementById(timerBarId);
+
+          if (cardWrapper) cardWrapper.style.display = 'none';
+          if (expiredBox) expiredBox.style.display = 'block';
+          if (timerBar) {
+            timerBar.style.background = '#fef2f2';
+            timerBar.style.borderColor = '#fecaca';
+            timerBar.style.color = '#991b1b';
+            timerBar.innerHTML = 'Status QRIS: <b>Kedaluwarsa</b>';
+          }
+        }
+      }
+
+      updateCountdown();
+      qrisTimers[prefix] = setInterval(updateCountdown, 1000);
+
+      var refreshBtn = document.getElementById(btnRefreshId);
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () {
+          renderQRISWidget(options);
+        });
+      }
+
+      var dlBtn = document.getElementById(btnUnduhId);
+      if (dlBtn) {
+        dlBtn.addEventListener('click', function () {
+          var btn = this;
+          btn.innerText = 'Memproses...';
+
+          var canvas = document.createElement('canvas');
+          canvas.width = 715;
+          canvas.height = 1000;
+          var ctx = canvas.getContext('2d');
+          var webFont = window.getComputedStyle(document.body).fontFamily || "'Geist', sans-serif";
+
+          var bgImg = new Image();
+          bgImg.crossOrigin = 'anonymous';
+          bgImg.src = 'https://raw.githubusercontent.com/sohadstudio/assets/refs/heads/main/background%20qris.png';
+
+          bgImg.onload = function () {
+            ctx.drawImage(bgImg, 0, 0, 715, 1000);
+
+            ctx.fillStyle = '#000000';
+            ctx.textAlign = 'center';
+            ctx.font = '800 34px ' + webFont;
+            ctx.fillText('SANGU PECIL (PPS. NU RK)', 357.5, 178);
+
+            ctx.fillStyle = '#555555';
+            ctx.font = '400 23px ' + webFont;
+            ctx.fillText('NMID: ID1026650725249', 357.5, 212);
+
+            var teksLabel = 'Nominal Tagihan: ';
+            var teksNominal = 'Rp ' + angkaTotal.toLocaleString('id-ID');
+
+            ctx.font = '400 29px ' + webFont;
+            var lebarLabel = ctx.measureText(teksLabel).width;
+
+            ctx.font = '800 33px ' + webFont;
+            var lebarNominal = ctx.measureText(teksNominal).width;
+
+            var totalLebar = lebarLabel + lebarNominal;
+            var titikMulaiX = (715 - totalLebar) / 2;
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#141414';
+            ctx.font = '400 29px ' + webFont;
+            ctx.fillText(teksLabel, titikMulaiX, 258);
+
+            ctx.fillStyle = '#000000';
+            ctx.font = '800 33px ' + webFont;
+            ctx.fillText(teksNominal, titikMulaiX + lebarLabel, 258);
+
+            var qrSource = canvasEl.querySelector('canvas') || canvasEl.querySelector('img');
+            if (qrSource) {
+              ctx.drawImage(qrSource, 121.5, 325, 472, 472);
+            }
+
+            var link = document.createElement('a');
+            link.download = 'QRIS-SanguPecil-PPSRK-Rp' + angkaTotal + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            btn.innerHTML = 'Unduh QRIS';
+          };
+
+          bgImg.onerror = function () {
+            alert('Gagal memuat template gambar QRIS.');
+            btn.innerHTML = 'Unduh QRIS';
+          };
+        });
+      }
+    }
+
+    /* RENDER DETAIL METODE PEMBAYARAN (SEABANK / DANA / QRIS / POTONG SALDO) */
+    function renderPaymentMethodDetail(config) {
+      var selectEl = document.getElementById(config.selectId);
+      var infoBox = document.getElementById(config.infoBoxId);
+      var qrisContainer = document.getElementById(config.qrisContainerId);
+      if (!selectEl || !infoBox) return;
+
+      var method = selectEl.value;
+      var nominalPokok = Number(config.getNominal() || 0);
+      var isTopup = Boolean(config.withAdminFee);
+      var biayaAdmin = isTopup ? hitungBiayaAdminTopup(nominalPokok) : 0;
+      var totalBayar = nominalPokok + biayaAdmin;
+
+      if (!method) {
+        infoBox.classList.add('hidden');
+        infoBox.innerHTML = '';
+        if (qrisContainer) qrisContainer.innerHTML = '';
+        return;
+      }
+
+      var NO_REK_SEABANK = '901887653310';
+      var NAMA_SEABANK   = 'Abdul Hadi';
+      var LOGO_SEABANK   = 'https://upload.wikimedia.org/wikipedia/commons/a/ac/SeaBank.svg';
+
+      var NO_DANA    = '083188447687';
+      var NAMA_DANA  = 'Abdul Hadi';
+      var LOGO_DANA  = 'https://raw.githubusercontent.com/sohadstudio/assets/refs/heads/main/dana.png';
+
+      var rincianAdminHtml = isTopup
+        ? '<div style="margin:8px 0; padding:8px 10px; background:#f1f5f9; border-radius:9px; font-size:11.5px; color:#334155;">' +
+            '<div style="display:flex; justify-content:space-between;"><span>Nominal Setor Tunai:</span><strong>' + formatRp(nominalPokok) + '</strong></div>' +
+            '<div style="display:flex; justify-content:space-between; margin-top:3px;"><span>Biaya Admin (Rp 2.000 / Rp 50rb):</span><strong>' + formatRp(biayaAdmin) + '</strong></div>' +
+            '<div style="display:flex; justify-content:space-between; margin-top:5px; padding-top:5px; border-top:1px dashed #cbd5e1; font-size:12px; color:#0f172a;"><span>Total Pembayaran:</span><strong>' + formatRp(totalBayar) + '</strong></div>' +
+          '</div>'
+        : '';
+
+      infoBox.classList.remove('hidden');
+
+      if (method === 'Transfer SeaBank') {
+        infoBox.innerHTML =
+          '<h4>Transfer SeaBank</h4>' +
+          '<div style="margin:8px 0; padding:10px 12px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+            '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+              '<div style="width:52px; height:36px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; display:flex; align-items:center; justify-content:center; padding:4px; flex-shrink:0;">' +
+                '<img src="' + LOGO_SEABANK + '" alt="SeaBank" style="max-width:100%; max-height:100%; object-fit:contain; margin:0; display:block;"/>' +
+              '</div>' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:11px; color:#64748b;">Nomor Rekening SeaBank</div>' +
+                '<div style="font-size:13.5px; font-weight:800; color:#0f172a; letter-spacing:0.3px;">' + NO_REK_SEABANK + '</div>' +
+                '<div style="font-size:11px; color:#334155;">a.n. <strong>' + NAMA_SEABANK + '</strong></div>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-salin-bayar" data-copy="' + NO_REK_SEABANK + '" style="background:#111111; color:#ffffff; border:none; padding:7px 12px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0;">Salin</button>' +
+          '</div>' +
+          rincianAdminHtml +
+          '<p>Nominal pembayaran: <strong>' + formatRp(totalBayar) + '</strong>. Unggah bukti transfer setelah melakukan transfer.</p>';
+      } else if (method === 'DANA / E-Wallet') {
+        infoBox.innerHTML =
+          '<h4>DANA / E-Wallet</h4>' +
+          '<div style="margin:8px 0; padding:10px 12px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+            '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+              '<div style="width:52px; height:36px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; display:flex; align-items:center; justify-content:center; padding:4px; flex-shrink:0;">' +
+                '<img src="' + LOGO_DANA + '" alt="DANA" style="max-width:100%; max-height:100%; object-fit:contain; margin:0; display:block;"/>' +
+              '</div>' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:11px; color:#64748b;">Nomor DANA / E-Wallet</div>' +
+                '<div style="font-size:13.5px; font-weight:800; color:#0f172a; letter-spacing:0.3px;">' + NO_DANA + '</div>' +
+                '<div style="font-size:11px; color:#334155;">a.n. <strong>' + NAMA_DANA + '</strong></div>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-salin-bayar" data-copy="' + NO_DANA + '" style="background:#111111; color:#ffffff; border:none; padding:7px 12px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0;">Salin</button>' +
+          '</div>' +
+          rincianAdminHtml +
+          '<p>Nominal pembayaran: <strong>' + formatRp(totalBayar) + '</strong>. Unggah bukti transfer setelah melakukan transfer.</p>';
+      } else if (method === 'QRIS') {
+        infoBox.innerHTML =
+          '<div class="qris-header-inline">' +
+            '<img src="https://raw.githubusercontent.com/sohadstudio/assets/refs/heads/main/qris.png" alt="QRIS"/>' +
+            '<h4 style="margin:0;">Bayar Pakai QRIS</h4>' +
+          '</div>' +
+          rincianAdminHtml +
+          '<p>Scan QRIS di bawah (Nominal otomatis terisi sesuai total tagihan Anda).</p>';
+      } else if (method === 'Potong Saldo Sangu Pecil') {
+        var saldoSekarang = Number((waliState.santri && waliState.santri.saldo) || 0);
+        infoBox.innerHTML =
+          '<h4>Potong Saldo Sangu Pecil</h4>' +
+          '<p>Saldo saat ini: <strong>' + formatRp(saldoSekarang) + '</strong> • Tagihan syahriah: <strong>' + formatRp(nominalPokok) + '</strong>. Saldo santri akan otomatis terpotong setelah dikonfirmasi.</p>';
+      }
+
+      renderQRISWidget({
+        containerId: config.qrisContainerId,
+        selectId: config.selectId,
+        nominal: totalBayar,
+        prefix: config.prefix,
+        ctaLabel: config.ctaLabel
+      });
+    }
+
+    function updateTopupPaymentUI() {
+      renderPaymentMethodDetail({
+        selectId: 'topupMetode',
+        infoBoxId: 'topupPaymentInfo',
+        qrisContainerId: 'topupQrisContainer',
+        prefix: 'topup',
+        ctaLabel: 'Ajukan Setor Tunai',
+        withAdminFee: true,
+        getNominal: function () {
+          return Number(document.getElementById('topupNominal').value || 0);
+        }
+      });
+    }
+
+    function updateKasPaymentUI() {
+      var metode = document.getElementById('kasMetodeBayar').value;
+      var isPotongSaldo = (metode === 'Potong Saldo Sangu Pecil');
+
+      var buktiGroup = document.getElementById('kasBuktiGroup');
+      var waHint = document.getElementById('kasWaHint');
+      var waBtn = document.getElementById('btnWaKasPengurus');
+
+      if (buktiGroup) buktiGroup.classList.toggle('hidden', isPotongSaldo);
+      if (waHint) waHint.classList.toggle('hidden', isPotongSaldo);
+      if (waBtn) waBtn.classList.toggle('hidden', isPotongSaldo);
+
+      if (isPotongSaldo) {
+        resetKasBuktiUploadUI();
+      }
+
+      renderPaymentMethodDetail({
+        selectId: 'kasMetodeBayar',
+        infoBoxId: 'kasPaymentInfo',
+        qrisContainerId: 'kasQrisContainer',
+        prefix: 'kas',
+        ctaLabel: 'Bayar Syahriah Sekarang',
+        withAdminFee: false,
+        getNominal: function () {
+          return Number((selectedKasItem && selectedKasItem.nominal) || 0);
+        }
+      });
+    }
+
+    document.getElementById('topupMetode').addEventListener('change', updateTopupPaymentUI);
+    document.getElementById('topupNominal').addEventListener('input', function () {
+      if (document.getElementById('topupMetode').value) {
+        updateTopupPaymentUI();
+      }
+    });
+    document.getElementById('kasMetodeBayar').addEventListener('change', updateKasPaymentUI);
+
+    /* =====================================================================
+       HANDLER INPUT & PREVIEW UPLOAD BUKTI TRANSFER (SETOR TUNAI)
+    ===================================================================== */
+    const inputBuktiFile = document.getElementById('topupBuktiFile');
+    const uploadDropzone = document.getElementById('uploadDropzone');
+    const buktiPreviewBox = document.getElementById('buktiPreviewBox');
+    const buktiPreviewImg = document.getElementById('buktiPreviewImg');
+    const btnHapusBukti = document.getElementById('btnHapusBukti');
+
+    function resetBuktiUploadUI() {
+      compressedBuktiBase64 = '';
+      if (inputBuktiFile) inputBuktiFile.value = '';
+      if (buktiPreviewImg) buktiPreviewImg.src = '';
+      if (buktiPreviewBox) buktiPreviewBox.classList.add('hidden');
+      if (uploadDropzone) uploadDropzone.classList.remove('hidden');
+    }
+
+    inputBuktiFile.addEventListener('change', async (e) => {
+      hideAlert('topupAlert');
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        resetBuktiUploadUI();
+        return;
+      }
+
+      try {
+        const base64DataUrl = await compressImageFile(file, 900, 0.72);
+        compressedBuktiBase64 = base64DataUrl;
+        buktiPreviewImg.src = base64DataUrl;
+        uploadDropzone.classList.add('hidden');
+        buktiPreviewBox.classList.remove('hidden');
+      } catch (err) {
+        resetBuktiUploadUI();
+        showAlert('topupAlert', err.message || 'Gagal memproses gambar bukti transfer.', 'err');
+      }
+    });
+
+    btnHapusBukti.addEventListener('click', () => {
+      resetBuktiUploadUI();
+    });
+
+    /* =====================================================================
+       HANDLER INPUT & PREVIEW UPLOAD BUKTI TRANSFER (SYAHRIAH)
+    ===================================================================== */
+    const inputKasBuktiFile = document.getElementById('kasBuktiFile');
+    const kasUploadDropzone = document.getElementById('kasUploadDropzone');
+    const kasBuktiPreviewBox = document.getElementById('kasBuktiPreviewBox');
+    const kasBuktiPreviewImg = document.getElementById('kasBuktiPreviewImg');
+    const btnHapusKasBukti = document.getElementById('btnHapusKasBukti');
+
+    function resetKasBuktiUploadUI() {
+      compressedKasBuktiBase64 = '';
+      if (inputKasBuktiFile) inputKasBuktiFile.value = '';
+      if (kasBuktiPreviewImg) kasBuktiPreviewImg.src = '';
+      if (kasBuktiPreviewBox) kasBuktiPreviewBox.classList.add('hidden');
+      if (kasUploadDropzone) kasUploadDropzone.classList.remove('hidden');
+    }
+
+    inputKasBuktiFile.addEventListener('change', async (e) => {
+      hideAlert('kasBayarAlert');
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        resetKasBuktiUploadUI();
+        return;
+      }
+
+      try {
+        const base64DataUrl = await compressImageFile(file, 900, 0.72);
+        compressedKasBuktiBase64 = base64DataUrl;
+        kasBuktiPreviewImg.src = base64DataUrl;
+        kasUploadDropzone.classList.add('hidden');
+        kasBuktiPreviewBox.classList.remove('hidden');
+      } catch (err) {
+        resetKasBuktiUploadUI();
+        showAlert('kasBayarAlert', err.message || 'Gagal memproses gambar bukti transfer.', 'err');
+      }
+    });
+
+    btnHapusKasBukti.addEventListener('click', () => {
+      resetKasBuktiUploadUI();
+    });
+
+    /* =====================================================================
+       LOGIKA PORTAL WALI SANTRI
+    ===================================================================== */
+    function normalizePhotoUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return '';
+      const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (url.includes('drive.google.com') && fileMatch && fileMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
+      }
+      return url;
+    }
+
+    function showAlert(elId, msg, type = 'err') {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = `alert-box ${type}`;
+      el.classList.remove('hidden');
+    }
+
+    function hideAlert(elId) {
+      document.getElementById(elId).classList.add('hidden');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.add('hidden');
+      });
+    });
+
+    function switchTab(target) {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === target);
+      });
+      document.getElementById('tabBeranda').classList.toggle('hidden', target !== 'beranda');
+      document.getElementById('tabRiwayat').classList.toggle('hidden', target !== 'riwayat');
+      document.getElementById('tabTopup').classList.toggle('hidden', target !== 'topup');
+      document.getElementById('tabStatusTopup').classList.toggle('hidden', target !== 'statusTopup');
+      document.getElementById('tabProfile').classList.toggle('hidden', target !== 'profile');
+      document.getElementById('tabKas').classList.toggle('hidden', target !== 'kas');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-jump]').forEach(el => {
+      el.addEventListener('click', () => {
+        const target = el.dataset.jump;
+        const filterVal = el.dataset.filter;
+        if (target === 'riwayat' && filterVal) {
+          setRiwayatFilter(filterVal);
+        }
+        switchTab(target);
+      });
+    });
+
+    function setRiwayatFilter(val) {
+      riwayatFilter = val;
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.riwayatFilter === val);
+      });
+      renderMutasiList();
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => setRiwayatFilter(pill.dataset.riwayatFilter));
+    });
+
+    document.getElementById('btnOpenKasModal').addEventListener('click', () => switchTab('kas'));
+    document.getElementById('btnStatTunggakan').addEventListener('click', () => switchTab('kas'));
+
+    // ================= UBAH LIMIT HARIAN ANAK =================
+    function openUbahLimitModal() {
+      const s = waliState.santri || {};
+      hideAlert('limitAlert');
+      document.getElementById('modalLimitCurrent').textContent = formatRp(s.limit_harian || 0);
+      document.getElementById('inputLimitBaru').value = Number(s.limit_harian || 0) || '';
+      openModal('modalLimit');
+    }
+
+    document.getElementById('btnQuickLimit').addEventListener('click', openUbahLimitModal);
+    document.getElementById('btnStatLimit').addEventListener('click', openUbahLimitModal);
+
+    document.querySelectorAll('.limit-chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.getElementById('inputLimitBaru').value = ch.dataset.limit;
+      });
+    });
+
+    document.getElementById('formUbahLimit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentSession) return;
+      hideAlert('limitAlert');
+
+      const limitBaru = Number(document.getElementById('inputLimitBaru').value);
+      if (isNaN(limitBaru) || limitBaru < 0) {
+        showAlert('limitAlert', 'Masukkan nominal limit harian yang valid.', 'err');
+        return;
+      }
+
+      const btn = document.getElementById('btnSimpanLimit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateLimitHarian',
+            nis: currentSession.nis,
+            token: currentSession.token,
+            pin: currentSession.pin,
+            limit_harian: limitBaru
+          })
+        });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.message) || 'Gagal memperbarui limit harian.');
+        }
+
+        showAlert('limitAlert', json.message || 'Limit harian anak berhasil diperbarui!', 'ok');
+        await fetchWaliAccount();
+        setTimeout(() => closeModal('modalLimit'), 900);
+      } catch (err) {
+        showAlert('limitAlert', err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Limit';
+      }
+    });
+
+    // ================= UBAH PIN ANAK =================
+    document.getElementById('btnQuickPin').addEventListener('click', () => {
+      hideAlert('pinAlert');
+      document.getElementById('formUbahPin').reset();
+      openModal('modalPin');
+    });
+
+    document.getElementById('formUbahPin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentSession) return;
+      hideAlert('pinAlert');
+
+      const pinLama = document.getElementById('inputPinLama').value.trim();
+      const pinBaru = document.getElementById('inputPinBaru').value.trim();
+      const pinKonf = document.getElementById('inputPinKonfirmasi').value.trim();
+
+      if (!pinLama) {
+        showAlert('pinAlert', 'PIN lama wajib diisi.', 'err');
+        return;
+      }
+      if (!/^\d{4,6}$/.test(pinBaru)) {
+        showAlert('pinAlert', 'PIN baru harus terdiri dari 4 sampai 6 digit angka.', 'err');
+        return;
+      }
+      if (pinBaru !== pinKonf) {
+        showAlert('pinAlert', 'Konfirmasi PIN baru tidak cocok.', 'err');
+        return;
+      }
+
+      const btn = document.getElementById('btnSimpanPin');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan PIN...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updatePinSantri',
+            nis: currentSession.nis,
+            pin_lama: pinLama,
+            pin_baru: pinBaru
+          })
+        });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.message) || 'Gagal memperbarui PIN.');
+        }
+
+        if (json.session_token) {
+          currentSession.token = json.session_token;
+          delete currentSession.pin;
+        } else {
+          currentSession.pin = pinBaru;
+        }
+        saveWaliSession(waliState);
+
+        showAlert('pinAlert', json.message || 'PIN santri berhasil diubah!', 'ok');
+        await fetchWaliAccount();
+        setTimeout(() => closeModal('modalPin'), 900);
+      } catch (err) {
+        showAlert('pinAlert', err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Simpan PIN Baru';
+      }
+    });
+
+    // ================= BANTUAN PENGURUS (WHATSAPP) =================
+    document.getElementById('btnQuickBantuan').addEventListener('click', () => {
+      const s = waliState.santri || currentSession || {};
+      const msg = [
+        `Assalamu'alaikum Admin / Pengurus PPS. NU Raden Keunyeup,`,
+        `Saya wali santri dari:`,
+        `• Nama Santri: ${s.nama || '-'}`,
+        `• NIS: ${s.nis || '-'}`,
+        `• Kamar / Kelas: ${s.kamar || '-'} / ${s.kelas_sekolah || s.kelas || '-'}`,
+        `Ingin meminta bantuan terkait layanan Portal Wali Santri. Terima kasih.`
+      ].join('\n');
+
+      window.open(`https://wa.me/${PENGURUS_WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+
+    // ================= SINKRONISASI KETIKA TOMBOL REFRESH DIKETUK =================
+    async function syncDataNow() {
+      if (!currentSession) return;
+      const statusBtn = document.getElementById('waliStatusKartu');
+      statusBtn.disabled = true;
+      statusBtn.textContent = 'MEMUAT...';
+      try {
+        await fetchWaliAccount();
+      } catch (err) {
+        showAlert('statusAlert', err.message || 'Gagal memperbarui data santri.', 'err');
+      } finally {
+        statusBtn.disabled = false;
+        statusBtn.textContent = 'REFRESH';
+      }
+    }
+
+    document.getElementById('waliStatusKartu').addEventListener('click', syncDataNow);
+
+    // Chip nominal cepat pada Setor Tunai -> otomatis update info rekening / QRIS
+    document.querySelectorAll('.chip[data-amt]').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.getElementById('topupNominal').value = ch.dataset.amt;
+        if (document.getElementById('topupMetode').value) {
+          updateTopupPaymentUI();
+        }
+      });
+    });
+
+    // Tombol Konfirmasi Pengurus (WhatsApp) di bawah Ajukan Setor Tunai
+    document.getElementById('btnKonfirmasiPengurus').addEventListener('click', () => {
+      const s = waliState.santri || currentSession || {};
+      const nominalVal = Number(document.getElementById('topupNominal').value || 0);
+      const biayaAdminVal = hitungBiayaAdminTopup(nominalVal);
+      const totalBayarVal = nominalVal + biayaAdminVal;
+      const metodeVal = document.getElementById('topupMetode').value || 'Transfer SeaBank';
+
+      const nominalText = nominalVal > 0 ? formatRp(nominalVal) : '(belum diisi)';
+      const adminText = nominalVal > 0 ? formatRp(biayaAdminVal) : 'Rp 0';
+      const totalText = nominalVal > 0 ? formatRp(totalBayarVal) : '(belum diisi)';
+
+      const lines = [
+        `Assalamu'alaikum Pengurus Pondok,`,
+        `Saya wali santri ingin konfirmasi pengajuan Setor Tunai Sangu Pecil:`,
+        `• Nama Santri: ${s.nama || '-'}`,
+        `• NIS: ${s.nis || '-'}`,
+        `• Nominal Setor Tunai: ${nominalText}`,
+        `• Biaya Admin: ${adminText}`,
+        `• Total Transfer / Setor: ${totalText}`,
+        `• Metode: ${metodeVal}`,
+        `Mohon bantuannya untuk diproses. Terima kasih.`
+      ].filter(Boolean);
+
+      const waUrl = `https://wa.me/${PENGURUS_WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(waUrl, '_blank', 'noopener');
+    });
+
+    // Tombol Keluar di halaman Profile -> kembali ke login.html
+    document.getElementById('btnLogoutWali').addEventListener('click', () => {
+      localStorage.removeItem(WALI_SESSION_KEY);
+      sessionStorage.removeItem(WALI_SESSION_KEY);
+      window.location.replace('login.html');
+    });
+
+    function applyPhotoToElement(imgEl, initEl, rawUrl, initials) {
+      initEl.textContent = initials || 'SN';
+      const normFoto = normalizePhotoUrl(rawUrl);
+      if (normFoto) {
+        imgEl.onload = () => {
+          imgEl.classList.remove('hidden');
+          initEl.classList.add('hidden');
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.add('hidden');
+          initEl.classList.remove('hidden');
+        };
+        imgEl.src = normFoto;
+      } else {
+        imgEl.classList.add('hidden');
+        initEl.classList.remove('hidden');
+      }
+    }
+
+    function hitungTunggakanSampaiBulanIni(kasList, fallbackTunggakan) {
+      if (!Array.isArray(kasList) || kasList.length === 0) {
+        return Number(fallbackTunggakan || 0);
+      }
+
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth() + 1;
+
+      return kasList.reduce((total, item) => {
+        const isLunas = String(item.status || '').trim().toLowerCase() === 'lunas';
+        if (isLunas) return total;
+
+        const tahunItem = Number(item.tahun || currentYear);
+        const bulanRaw = String(item.bulan || '').trim().toLowerCase();
+        const bulanNum = Number(bulanRaw) || BULAN_MAP[bulanRaw] || 0;
+
+        if (tahunItem > currentYear) return total;
+        if (tahunItem === currentYear && bulanNum > currentMonth) return total;
+
+        return total + Number(item.nominal || 0);
+      }, 0);
+    }
+
+    function renderWaliDashboard() {
+      const s = waliState.santri;
+      if (!s) return;
+
+      const initials = (s.nama || 'SN')
+        .split(' ')
+        .slice(0, 2)
+        .map(w => w[0] || '')
+        .join('')
+        .toUpperCase();
+
+      applyPhotoToElement(
+        document.getElementById('waliFoto'),
+        document.getElementById('waliInisial'),
+        s.foto_url,
+        initials
+      );
+      applyPhotoToElement(
+        document.getElementById('profFoto'),
+        document.getElementById('profInisial'),
+        s.foto_url,
+        initials
+      );
+
+      const tunggakanTerhitung = hitungTunggakanSampaiBulanIni(waliState.kas_bulanan, s.tunggakan);
+
+      document.getElementById('waliNamaSantri').textContent = s.nama || '-';
+      document.getElementById('waliCardNamaSantri').textContent = s.nama || '-';
+      document.getElementById('waliSaldo').textContent = formatRp(s.saldo);
+      document.getElementById('waliLimitHarian').textContent = formatRp(s.limit_harian);
+      document.getElementById('waliSisaLimit').textContent = formatRp(s.sisa_limit);
+      document.getElementById('waliTunggakan').textContent = formatRp(tunggakanTerhitung);
+
+      document.getElementById('profStatusBadge').textContent = s.status || 'AKTIF';
+      document.getElementById('profNamaHeader').textContent = s.nama || '-';
+      document.getElementById('profNisHeader').textContent = `NIS: ${s.nis || '-'}`;
+      document.getElementById('profNama').textContent = s.nama || '-';
+      document.getElementById('profNis').textContent = s.nis || '-';
+      document.getElementById('profKamar').textContent = s.kamar || '-';
+      document.getElementById('profKelas').textContent = s.kelas_sekolah || s.kelas || '-';
+      document.getElementById('profNamaAyah').textContent = s.nama_ayah || '-';
+      document.getElementById('profNamaIbu').textContent = s.nama_ibu || '-';
+      document.getElementById('profNoHp').textContent = s.no_hp_ortu || '-';
+      document.getElementById('profAlamat').textContent = s.alamat || '-';
+
+      renderMutasiList();
+      renderTopupList();
+      renderKasList();
+    }
+
+    function renderMutasiList() {
+      const el = document.getElementById('listMutasiWali');
+      const recentEl = document.getElementById('listAktivitasTerbaru');
+      const allList = waliState.riwayat || [];
+
+      const filteredList = allList.filter(t => {
+        const j = String(t.jenis || '').toUpperCase();
+        const isKas = j.includes('KAS') || j.includes('SYAHRIAH');
+        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
+        const isTarik = j.includes('TARIK') || j.includes('JAJAN');
+
+        if (riwayatFilter === 'SETOR') return isSetor;
+        if (riwayatFilter === 'TARIK') return isTarik;
+        if (riwayatFilter === 'SYAHRIAH') return isKas;
+        return true;
+      });
+
+      document.getElementById('countMutasi').textContent = `${filteredList.length} Transaksi`;
+
+      const mapRow = (t) => {
+        const j = String(t.jenis || '').toUpperCase();
+        const isKas = j.includes('KAS') || j.includes('SYAHRIAH');
+        const isSetor = !isKas && (j.includes('SETOR') || j.includes('TOPUP'));
+        const isTarik = !isKas && !isSetor;
+
+        const badgeClass = isKas ? 'kas' : (isSetor ? 'in' : 'out');
+        const iconClass = isKas ? 'fa-calendar-check' : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
+        const amountColor = isKas ? 'var(--blue)' : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
+        const prefixSign = isSetor ? '+' : '-';
+
+        const judul = isKas
+          ? 'Bayar Syahriah'
+          : isSetor
+            ? 'Setor Tunai'
+            : isTarik
+              ? 'Tarik Tunai'
+              : (t.jenis || 'Transaksi');
+
+        return `
+          <div class="list-row">
+            <div class="row-left">
+              <span class="tx-badge ${badgeClass}">
+                <i class="fa-solid ${iconClass}"></i>
+              </span>
+              <div>
+                <div class="row-title">${judul}</div>
+                <div class="row-sub">${t.waktu || '-'} • ${t.petugas || 'Kasir Pondok'}</div>
+              </div>
+            </div>
+            <div class="row-right">
+              <div style="font-size:13.5px; font-weight:800; color:${amountColor};">
+                ${prefixSign}${formatRp(t.nominal)}
+              </div>
+              <div class="row-sub">Saldo: ${formatRp(t.saldo_akhir)}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      el.innerHTML = filteredList.length
+        ? filteredList.map(mapRow).join('')
+        : '<p class="row-sub">Belum ada riwayat transaksi.</p>';
+
+      recentEl.innerHTML = allList.length
+        ? allList.slice(0, 3).map(mapRow).join('')
+        : '<p class="row-sub">Belum ada riwayat transaksi untuk santri ini.</p>';
+    }
+
+    function renderTopupList() {
+      const el = document.getElementById('listTopupWali');
+      const list = (waliState.topup || []).filter(tp =>
+        !/\[(?:BAYAR\s+SYAHRIAH|BAYAR\s+KAS|SYAHRIAH)/i.test(String(tp.catatan || ''))
+      );
+
+      if (!list.length) {
+        el.innerHTML = '<p class="row-sub">Belum ada riwayat pengajuan setor tunai.</p>';
+        return;
+      }
+
+      const statusMap = {
+        DISETUJUI: { label: 'BERHASIL', cls: 'ok' },
+        BERHASIL: { label: 'BERHASIL', cls: 'ok' },
+        DITOLAK: { label: 'GAGAL', cls: 'err' },
+        GAGAL: { label: 'GAGAL', cls: 'err' },
+        MENUNGGU: { label: 'PROSES', cls: 'warn' },
+        PROSES: { label: 'PROSES', cls: 'warn' }
+      };
+
+      el.innerHTML = list.map(tp => {
+        const stUpper = String(tp.status || 'MENUNGGU').trim().toUpperCase();
+        const mapped = statusMap[stUpper] || { label: 'PROSES', cls: 'warn' };
+        const buktiLinkHtml = tp.link_bukti
+          ? `<div><a href="${tp.link_bukti}" target="_blank" rel="noopener" class="btn-lihat-bukti"><i class="fa-solid fa-image"></i> Lihat Bukti</a></div>`
+          : '';
+
+        return `
+          <div class="list-row">
+            <div>
+              <div class="row-title">${formatRp(tp.nominal)} • ${tp.metode || '-'}</div>
+              <div class="row-sub">${tp.waktu || '-'}${tp.catatan ? ' • ' + tp.catatan : ''}</div>
+              ${tp.catatan_admin ? `<div class="row-sub" style="color:var(--green-mid); font-weight:600;">Catatan: ${tp.catatan_admin}</div>` : ''}
+              ${buktiLinkHtml}
+            </div>
+            <div class="row-right">
+              <span class="pill ${mapped.cls}">${mapped.label}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+ // ================= SYAHRIAH BULANAN: METODE BAYAR, BUKTI BAYAR & KWITANSI =================
+    function getAngkaBulanSyahriah(rawBulan) {
+      if (typeof rawBulan === 'number' && rawBulan >= 1 && rawBulan <= 12) return rawBulan;
+      const clean = String(rawBulan || '').trim().toLowerCase();
+      if (/^(1[0-2]|0?[1-9])$/.test(clean)) return Number(clean);
+
+      const petaBulan = {
+        januari: 1, jan: 1,
+        februari: 2, feb: 2,
+        maret: 3, mar: 3,
+        april: 4, apr: 4,
+        mei: 5, may: 5,
+        juni: 6, jun: 6,
+        juli: 7, jul: 7,
+        agustus: 8, agu: 8, ags: 8, aug: 8,
+        september: 9, sep: 9, sept: 9,
+        oktober: 10, okt: 10, oct: 10,
+        november: 11, nov: 11,
+        desember: 12, des: 12, dec: 12
+      };
+
+      if (petaBulan[clean]) return petaBulan[clean];
+      for (const [nama, angka] of Object.entries(petaBulan)) {
+        if (clean.startsWith(nama)) return angka;
+      }
+      return 0;
+    }
+
+    function bolehBayarPeriodeSyahriah(item) {
+      const sekarang = new Date();
+      const tahunIni = sekarang.getFullYear();
+      const bulanIni = sekarang.getMonth() + 1;
+
+      const tahunTagihan = Number(item && item.tahun ? item.tahun : tahunIni);
+      const bulanTagihan = getAngkaBulanSyahriah(item && item.bulan);
+
+      if (tahunTagihan < tahunIni) return true;
+      if (tahunTagihan > tahunIni) return false;
+      if (!bulanTagihan) return true;
+      return bulanTagihan <= bulanIni;
+    }
+
+    function renderKasList() {
+      const el = document.getElementById('listKasWali');
+      const list = waliState.kas_bulanan || [];
+      const lunasCount = list.filter(k => String(k.status || '').toLowerCase() === 'lunas').length;
+      document.getElementById('summaryKasWali').textContent = `${lunasCount} / ${list.length} Lunas`;
+
+      if (!list.length) {
+        el.innerHTML = '<p class="row-sub">Belum ada data tagihan syahriah bulanan.</p>';
+        return;
+      }
+
+      el.innerHTML = list.map((k, idx) => {
+        const isLunas = String(k.status || '').toLowerCase() === 'lunas';
+        const bisaBayar = !isLunas && bolehBayarPeriodeSyahriah(k);
+        const metodeText = k.metode_bayar || (k.bukti_url ? 'Transfer / E-Wallet' : 'Potong Saldo Sangu Pecil');
+
+        const badgeHtml = isLunas
+          ? `<span class="pill ok">Lunas</span>`
+          : (bisaBayar ? `<span class="pill warn">Belum Dibayar</span>` : '');
+
+        const aksiKananHtml = isLunas
+          ? `<div class="kas-status-actions" style="margin-top:0;">
+               <button type="button" class="btn-bukti-kas" data-bukti-kas-index="${idx}"><i class="fa-solid fa-receipt"></i> Bukti Bayar</button>
+               <button type="button" class="btn-kwitansi-kas" data-kwitansi-kas-index="${idx}"><i class="fa-solid fa-file-invoice"></i> Kwitansi</button>
+             </div>`
+          : (bisaBayar
+              ? `<span style="font-size:13.5px; font-weight:800; color:#111827;">${formatRp(k.nominal)}</span>
+                 <button type="button" class="btn-bayar-kas" data-kas-index="${idx}" style="margin-top:6px;"><i class="fa-solid fa-wallet"></i> Bayar</button>`
+              : `<span style="font-size:13.5px; font-weight:700; color:#6b7280;">${formatRp(k.nominal)}</span>`);
+
+        return `
+          <div class="list-row">
+            <div>
+              <div class="kas-title-row">
+                <span class="row-title">${k.bulan || '-'} ${k.tahun || '2026'}</span>
+                ${badgeHtml}
+              </div>
+              ${isLunas
+                ? `<div class="row-sub" style="margin-top:4px;">${formatTanggalPendek(k.tanggal_bayar)}</div>
+                   <div class="row-sub" style="margin-top:2px;">Metode: <strong style="color:#334155;">${metodeText}</strong></div>`
+                : ''}
+            </div>
+            <div class="row-right">
+              ${aksiKananHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.querySelectorAll('.btn-bayar-kas').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = list[Number(btn.dataset.kasIndex)];
+          if (!item || !bolehBayarPeriodeSyahriah(item)) return;
+          selectedKasItem = item;
+          hideAlert('kasBayarAlert');
+          resetKasBuktiUploadUI();
+          document.getElementById('kasModalPeriode').textContent = `${item.bulan || '-'} ${item.tahun || '2026'}`;
+          document.getElementById('kasModalNominal').textContent = formatRp(item.nominal);
+          updateKasPaymentUI();
+          openModal('modalBayarKas');
+        });
+      });
+
+      el.querySelectorAll('.btn-bukti-kas').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = list[Number(btn.dataset.buktiKasIndex)];
+          if (!item) return;
+          const s = waliState.santri || currentSession || {};
+
+          document.getElementById('buktiKasIdTrx').textContent = item.id_trx ? `ID Transaksi: ${item.id_trx}` : 'Tercatat Lunas di Sistem';
+          document.getElementById('buktiKasNama').textContent = s.nama || '-';
+          document.getElementById('buktiKasNis').textContent = s.nis || '-';
+          document.getElementById('buktiKasPeriode').textContent = `${item.bulan || '-'} ${item.tahun || '2026'}`;
+          document.getElementById('buktiKasNominal').textContent = formatRp(item.nominal);
+          document.getElementById('buktiKasMetode').textContent = item.metode_bayar || (item.bukti_url ? 'Transfer / E-Wallet' : 'Potong Saldo Sangu Pecil');
+          document.getElementById('buktiKasTanggal').textContent = item.tanggal_bayar || '-';
+
+          const fotoWrap = document.getElementById('buktiKasFotoWrap');
+          const fotoImg = document.getElementById('buktiKasFotoImg');
+          const driveLink = document.getElementById('buktiKasDriveLink');
+
+          if (item.bukti_url) {
+            fotoImg.src = normalizePhotoUrl(item.bukti_url);
+            driveLink.href = item.bukti_url;
+            fotoWrap.classList.remove('hidden');
+          } else {
+            fotoImg.src = '';
+            driveLink.href = '#';
+            fotoWrap.classList.add('hidden');
+          }
+
+          openModal('modalBuktiKas');
+        });
+      });
+
+      el.querySelectorAll('.btn-kwitansi-kas').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const item = list[Number(btn.dataset.kwitansiKasIndex)];
+          if (!item) return;
+          const labelAsli = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memuat...';
+          try {
+            await bukaKwitansiSyahriah(item);
+          } catch (err) {
+            showAlert('statusAlert', err.message || 'Gagal membuat kwitansi pembayaran syahriah.', 'err');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = labelAsli;
+          }
+        });
+      });
+    }
+
+    document.getElementById('formBayarKas').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentSession || !selectedKasItem) return;
+      hideAlert('kasBayarAlert');
+
+      const metode = document.getElementById('kasMetodeBayar').value;
+      const isPotongSaldo = (metode === 'Potong Saldo Sangu Pecil');
+      const nominalKas = Number(selectedKasItem.nominal || 0);
+      const saldoSaatIni = Number((waliState.santri && waliState.santri.saldo) || 0);
+
+      if (isPotongSaldo && saldoSaatIni < nominalKas) {
+        showAlert('kasBayarAlert', `Saldo Sangu Pecil (${formatRp(saldoSaatIni)}) tidak mencukupi untuk membayar syahriah sebesar ${formatRp(nominalKas)}.`, 'err');
+        return;
+      }
+
+      if (!isPotongSaldo && !compressedKasBuktiBase64) {
+        showAlert('kasBayarAlert', 'Silakan unggah foto bukti transfer terlebih dahulu.', 'err');
+        return;
+      }
+
+      const btn = document.getElementById('btnProsesBayarKas');
+      btn.disabled = true;
+      btn.innerHTML = isPotongSaldo
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...'
+        : '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah Bukti & Memproses...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'bayarKasBulanan',
+            nis: currentSession.nis,
+            token: currentSession.token,
+            pin: currentSession.pin,
+            bulan: selectedKasItem.bulan,
+            tahun: selectedKasItem.tahun || '2026',
+            nominal: nominalKas,
+            metode,
+            bukti_base64: isPotongSaldo ? '' : compressedKasBuktiBase64
+          })
+        });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.message) || 'Gagal memproses pembayaran syahriah.');
+        }
+
+        showAlert('kasBayarAlert', json.message || 'Pembayaran syahriah berhasil dikirim!', 'ok');
+        resetKasBuktiUploadUI();
+        await fetchWaliAccount();
+        setTimeout(() => closeModal('modalBayarKas'), 1000);
+      } catch (err) {
+        showAlert('kasBayarAlert', err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Bayar Syahriah Sekarang';
+      }
+    });
+
+    document.getElementById('btnWaKasPengurus').addEventListener('click', () => {
+      const s = waliState.santri || currentSession || {};
+      const item = selectedKasItem || {};
+      const metode = document.getElementById('kasMetodeBayar').value;
+
+      const lines = [
+        `Assalamu'alaikum Pengurus Pondok,`,
+        `Saya wali santri ingin konfirmasi pembayaran Syahriah:`,
+        `• Nama Santri: ${s.nama || '-'}`,
+        `• NIS: ${s.nis || '-'}`,
+        `• Bulan / Tahun: ${item.bulan || '-'} ${item.tahun || '2026'}`,
+        `• Nominal: ${formatRp(item.nominal || 0)}`,
+        `• Metode: ${metode}`,
+        `Mohon bantuannya untuk verifikasi. Terima kasih.`
+      ].filter(Boolean);
+
+      window.open(`https://wa.me/${PENGURUS_WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+
+    async function fetchWaliAccount() {
+      if (!currentSession) return;
+      hideAlert('statusAlert');
+      const authParam = currentSession.token
+        ? `token=${encodeURIComponent(currentSession.token)}`
+        : `pin=${encodeURIComponent(currentSession.pin)}`;
+      const res = await fetch(`${SCRIPT_URL}?action=getWaliData&nis=${encodeURIComponent(currentSession.nis)}&${authParam}&_t=${Date.now()}`);
+      const json = await res.json();
+
+      if (!json || !json.ok) {
+        localStorage.removeItem(WALI_SESSION_KEY);
+        sessionStorage.removeItem(WALI_SESSION_KEY);
+        window.location.replace('login.html');
+        return;
+      }
+
+      if (json.session_token) {
+        currentSession.token = json.session_token;
+        delete currentSession.pin;
+      }
+
+      waliState = {
+        santri: json.santri,
+        riwayat: Array.isArray(json.riwayat) ? json.riwayat : [],
+        topup: Array.isArray(json.topup) ? json.topup : [],
+        kas_bulanan: Array.isArray(json.kas_bulanan) ? json.kas_bulanan : []
+      };
+
+      saveWaliSession(waliState);
+      renderWaliDashboard();
+    }
+
+    document.getElementById('formTopupWali').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentSession || !currentSession.nis) return;
+      hideAlert('topupAlert');
+
+      const nominal = Number(document.getElementById('topupNominal').value || 0);
+      const biayaAdmin = hitungBiayaAdminTopup(nominal);
+      const totalTagihan = nominal + biayaAdmin;
+      const metode = document.getElementById('topupMetode').value;
+
+      if (nominal < 5000) {
+        showAlert('topupAlert', 'Minimal pengajuan setor tunai adalah Rp 5.000.', 'err');
+        return;
+      }
+      if (!metode) {
+        showAlert('topupAlert', 'Silakan pilih metode pembayaran terlebih dahulu.', 'err');
+        return;
+      }
+      if (!compressedBuktiBase64) {
+        showAlert('topupAlert', 'Silakan unggah foto bukti transfer terlebih dahulu.', 'err');
+        return;
+      }
+
+      const catatanLengkap = `Admin: ${formatRp(biayaAdmin)} | Total Bayar: ${formatRp(totalTagihan)}`;
+
+      const btn = document.getElementById('btnKirimTopup');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah Bukti & Mengirim...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ajukanTopup',
+            nis: currentSession.nis,
+            token: currentSession.token,
+            pin: currentSession.pin,
+            nominal,
+            biaya_admin: biayaAdmin,
+            total_bayar: totalTagihan,
+            metode,
+            catatan: catatanLengkap,
+            bukti_base64: compressedBuktiBase64
+          })
+        });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.message) || 'Gagal mengirim pengajuan setor tunai.');
+        }
+
+        showAlert('topupAlert', json.message || 'Pengajuan Setor Tunai & bukti transfer berhasil dikirim!', 'ok');
+        document.getElementById('formTopupWali').reset();
+        resetBuktiUploadUI();
+        updateTopupPaymentUI();
+        await fetchWaliAccount();
+      } catch (err) {
+        showAlert('topupAlert', err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Ajukan Setor Tunai';
+      }
+    });
+
+    (async function initWaliDashboard() {
+      if (!currentSession) return;
+
+      try {
+        const rawLocal = localStorage.getItem(WALI_SESSION_KEY);
+        const rawSess = sessionStorage.getItem(WALI_SESSION_KEY);
+        const raw = JSON.parse((rawLocal || rawSess) || 'null');
+        if (raw && raw.cachedData && raw.cachedData.santri) {
+          waliState = {
+            santri: raw.cachedData.santri,
+            riwayat: Array.isArray(raw.cachedData.riwayat) ? raw.cachedData.riwayat : [],
+            topup: Array.isArray(raw.cachedData.topup) ? raw.cachedData.topup : [],
+            kas_bulanan: Array.isArray(raw.cachedData.kas_bulanan) ? raw.cachedData.kas_bulanan : []
+          };
+          renderWaliDashboard();
+        }
+      } catch (_) {}
+
+      try {
+        await fetchWaliAccount();
+      } catch (err) {
+        if (!waliState.santri) {
+          showAlert('statusAlert', err.message || 'Gagal memuat data santri.', 'err');
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
