@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#dff6ea" />
+<title>Masuk - Sangu Pecil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<style>
+@font-face {
+  font-family: 'CutePunch';
+  src: url('https://raw.githubusercontent.com/sohadstudio/Assets/main/cutepunch.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --green-dark: #064e3b;
+  --green-mid: #047857;
+  --green-main: #059669;
+  --green-bright: #16a34a;
+  --green-soft: rgba(22, 163, 74, 0.14);
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --field-bg: #f3f4f6;
+  --danger: #dc2626;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100dvh;
+  width: 100%;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  background: #e6f8ee;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.auth-page {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.mobile-frame {
+  width: 100%;
+  min-height: 100dvh;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #ffffff;
+}
+
+/* ================= TOP HERO AREA ================= */
+.hero-banner {
+  width: 100%;
+  min-height: 300px;
+  padding: calc(18px + env(safe-area-inset-top)) 20px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #dcf6e7;
+  background-image: url('https://raw.githubusercontent.com/sohadstudio/asetsangupecil/main/banneratas.png');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+.brand-logo-wrap {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 2;
+}
+
+    .brand-logo-img {
+  max-height: 56px; /* ubah dari 78px (misal: 50px–60px sesuai selera) */
+  width: auto;
+  max-width: 170px; /* ubah dari 230px (misal: 150px–190px) */
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
+}
+
+.hero-subtitle {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #064e3b;
+  font-weight: 600;
+  max-width: 340px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ================= BOTTOM WHITE CARD + WAVE ================= */
+.login-sheet {
+  width: 100%;
+  flex: 1;
+  background: #ffffff;
+  border-radius: 26px 26px 0 0;
+  padding: 20px 22px calc(62px + env(safe-area-inset-bottom));
+  margin-top: -22px;
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 -10px 24px rgba(6, 78, 59, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.sheet-content {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.bottom-wave-accent {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 54px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ================= ROLE SWITCHER ================= */
+.role-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: #f1f5f9;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  border: 1px solid #e2e8f0;
+}
+
+.role-tab {
+  border: none;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.role-tab.active {
+  background: #ffffff;
+  color: var(--green-dark);
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+}
+
+.sheet-heading-wrap {
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.sheet-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.sheet-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ================= FORM INPUTS ================= */
+.field-group {
+  margin-bottom: 11px;
+}
+
+.input-pill {
+  display: flex;
+  align-items: center;
+  background: var(--field-bg);
+  border: 1.25px solid #e5e7eb;
+  border-radius: 14px;
+  transition: all 0.18s ease;
+}
+
+.input-pill:focus-within {
+  background: #ffffff;
+  border-color: var(--green-bright);
+  box-shadow: 0 0 0 4px var(--green-soft);
+}
+
+.input-ico {
+  width: 46px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.input-control {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 13px 10px 13px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  outline: none;
+  min-width: 0;
+}
+
+.input-control::placeholder {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.eye-toggle {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #4b5563;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0 14px;
+  font-size: 12.5px;
+}
+
+.remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #334155;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #16a34a;
+  border: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.remember-checkbox:checked::after {
+  content: "\f00c";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 10px;
+  color: #ffffff;
+}
+
+.remember-checkbox:not(:checked) {
+  background: #cbd5e1;
+}
+
+.btn-forgot {
+  border: none;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #15803d;
+  cursor: pointer;
+}
+
+.btn-forgot:hover {
+  text-decoration: underline;
+}
+
+.btn-submit-green {
+  width: 100%;
+  padding: 13.5px 22px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #28a745 0%, #147a38 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 22px rgba(20, 122, 56, 0.25);
+  transition: transform 0.14s ease, filter 0.16s ease;
+}
+
+.btn-submit-green:hover {
+  filter: brightness(1.03);
+}
+
+.btn-submit-green:active {
+  transform: scale(0.988);
+}
+
+.btn-submit-green:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.no-account-row {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.btn-no-account {
+  border: none;
+  background: none;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.btn-no-account:hover {
+  text-decoration: underline;
+}
+
+/* ================= LAYAR LEBAR / TABLET / DESKTOP FULL ================= */
+@media (min-width: 768px) {
+  .hero-banner {
+    min-height: 325px;
+    padding-top: 22px;
+    padding-bottom: 48px;
+  }
+
+  .brand-logo-img {
+    max-height: 88px;
+    max-width: 260px;
+  }
+
+  .hero-subtitle {
+    font-size: 13px;
+    max-width: 460px;
+  }
+
+  .login-sheet {
+    padding: 22px 32px 72px;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .sheet-content {
+    max-width: 460px;
+  }
+
+  .bottom-wave-accent {
+    height: 62px;
+  }
+}
+
+/* ================= ALERT BOX ================= */
+.alert-box {
+  margin-top: 11px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.btn-close-alert {
+  border: none;
+  background: rgba(0, 0, 0, 0.06);
+  color: inherit;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.alert-box.err {
+  background: #fef2f2;
+  color: var(--danger);
+  border: 1px solid #fecaca;
+}
+
+/* ================= POP-UP TENGAH LAYAR ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 999;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 340px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+  border: 1px solid #e2e8f0;
+  animation: modalPopIn 0.16s ease-out;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.modal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green-dark);
+  background: #ecfdf5;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.btn-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+
+.btn-modal-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.modal-body-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+  margin-bottom: 14px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-modal-wa {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-modal-ok {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+</style>
+</head>
+<body>
+<main class="auth-page">
+  <div class="mobile-frame">
+    <!-- BAGIAN ATAS -->
+ <header class="hero-banner">
+      <div class="brand-logo-wrap">
+        <img
+          id="logoSanguPecil"
+          class="brand-logo-img"
+          src="https://raw.githubusercontent.com/sohadstudio/asetsangupecil/main/sangupecilhijau.png"
+          alt="Logo Sangu Pecil"
+        />
+      </div>
+    </header>
+
+    <!-- KARTU PUTIH MELENGKUNG BAWAH + ORNAMEN GELOMBANG -->
+    <section class="login-sheet">
+      <div class="sheet-content">
+        <div class="role-switch" role="tablist" aria-label="Pilih Jenis Akun">
+          <button
+            type="button"
+            id="tabWali"
+            class="role-tab active"
+            role="tab"
+            aria-selected="true"
+            onclick="switchRole('wali')"
+          >
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>Wali Santri</span>
+          </button>
+          <button
+            type="button"
+            id="tabPengurus"
+            class="role-tab"
+            role="tab"
+            aria-selected="false"
+            onclick="switchRole('pengurus')"
+          >
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Pengurus</span>
+          </button>
+        </div>
+
+        <div class="sheet-heading-wrap">
+          <h1 id="formTitle" class="sheet-title">Selamat Datang <span>&#128075;</span></h1>
+          <p id="formDesc" class="sheet-desc">Silakan login untuk melanjutkan</p>
+        </div>
+
+        <!-- FORM WALI SANTRI -->
+        <form id="formWaliLogin" autocomplete="on">
+          <div class="field-group">
+            <div class="input-pill">
+              <span class="input-ico"><i class="fa-solid fa-user"></i></span>
+              <input
+                id="waliNis"
+                name="nis"
+                class="input-control"
+                type="text"
+                inputmode="numeric"
+                placeholder="NIS Santri"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="input-pill">
+              <span class="input-ico"><i class="fa-solid fa-lock"></i></span>
+              <input
+                id="waliPin"
+                name="pin"
+                class="input-control"
+                type="password"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="PIN Santri"
+                required
+              />
+              <button
+                id="toggleWaliPin"
+                class="eye-toggle"
+                type="button"
+                aria-label="Tampilkan atau sembunyikan PIN"
+                onclick="toggleSecret('waliPin', 'eyeWaliPin')"
+              >
+                <i id="eyeWaliPin" class="fa-solid fa-eye-slash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <label class="remember-label">
+              <input type="checkbox" id="rememberWali" class="remember-checkbox" checked />
+              <span>Ingat saya</span>
+            </label>
+            <button type="button" class="btn-forgot" onclick="openHelpPopup('pin')">Lupa PIN?</button>
+          </div>
+
+          <button id="btnLoginWali" class="btn-submit-green" type="submit">
+            <span>Login</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- FORM PENGURUS -->
+        <form id="formPengurusLogin" class="hidden" autocomplete="on">
+          <div class="field-group">
+            <div class="input-pill">
+              <span class="input-ico"><i class="fa-solid fa-user"></i></span>
+              <input
+                id="pengurusUsername"
+                name="username"
+                class="input-control"
+                type="text"
+                autocomplete="username"
+                placeholder="Username"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="input-pill">
+              <span class="input-ico"><i class="fa-solid fa-lock"></i></span>
+              <input
+                id="pengurusPassword"
+                name="password"
+                class="input-control"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Password"
+                required
+              />
+              <button
+                id="togglePengurusPassword"
+                class="eye-toggle"
+                type="button"
+                aria-label="Tampilkan atau sembunyikan password"
+                onclick="toggleSecret('pengurusPassword', 'eyePengurusPassword')"
+              >
+                <i id="eyePengurusPassword" class="fa-solid fa-eye-slash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <label class="remember-label">
+              <input type="checkbox" id="rememberPengurus" class="remember-checkbox" checked />
+              <span>Ingat saya</span>
+            </label>
+            <button type="button" class="btn-forgot" onclick="openHelpPopup('password')">Lupa Password?</button>
+          </div>
+
+          <button id="btnLoginPengurus" class="btn-submit-green" type="submit">
+            <span>Login</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- BELUM PUNYA AKUN -->
+        <div class="no-account-row">
+          Belum punya akun?
+          <button type="button" class="btn-no-account" onclick="openHelpPopup('akun')">Hubungi pengurus pesantren</button>
+        </div>
+
+        <!-- PESAN ERROR LOGIN -->
+        <div id="loginAlert" class="alert-box err hidden">
+          <div id="loginAlertText"></div>
+          <button type="button" class="btn-close-alert" onclick="hideAlert()" aria-label="Tutup pemberitahuan">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- GELOMBANG BAWAH -->
+      <svg class="bottom-wave-accent" viewBox="0 0 480 86" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="waveLeftGrad" x1="0%" y1="35%" x2="72%" y2="100%">
+            <stop offset="0%" stop-color="#22c55e" />
+            <stop offset="55%" stop-color="#16a34a" />
+            <stop offset="100%" stop-color="#059669" />
+          </linearGradient>
+          <linearGradient id="waveRightFrontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#16a34a" />
+            <stop offset="100%" stop-color="#059669" />
+          </linearGradient>
+        </defs>
+        <path d="M210,86 C295,72 395,24 480,14 L480,86 Z" fill="#a7f3d0" />
+        <path d="M342,86 C392,62 435,44 480,42 L480,86 Z" fill="url(#waveRightFrontGrad)" />
+        <path d="M0,44 C78,30 175,68 272,86 L0,86 Z" fill="url(#waveLeftGrad)" />
+      </svg>
+    </section>
+  </div>
+</main>
+
+<!-- POP-UP TENGAH LAYAR -->
+<div id="helpPopup" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpPopupTitle">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-top">
+      <span id="helpPopupTitle" class="modal-badge">
+        <i class="fa-solid fa-circle-info"></i> Bantuan Akun
+      </span>
+      <button type="button" class="btn-modal-close" onclick="closeHelpPopup()" aria-label="Tutup pop-up">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <p id="helpPopupDesc" class="modal-body-text"></p>
+    <div class="modal-actions">
+      <a
+        id="popupWaLink"
+        class="btn-modal-wa"
+        href="https://wa.me/6285111311421"
+        target="_blank"
+        rel="noopener"
+      >
+        <i class="fa-brands fa-whatsapp"></i> Hubungi pengurus pesantren
+      </a>
+      <button type="button" class="btn-modal-ok" onclick="closeHelpPopup()">Mengerti</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzmF1tEUXWsAP6YNHXnj9mrXXZS12dzJ301GK_j3eawmDSsHnSQglh34PYY84Jajfp-/exec';
+const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
+const ADMIN_SESSION_KEY = 'sangu_pecil_admin_session_v1';
+const ADMIN_WA_NUMBER = '6285111311421';
+
+// 1. AUTO-REDIRECT JIKA SUDAH PERNAH LOGIN (PERSISTEN SAAT KELUAR KE LAYAR UTAMA HP)
+(function checkExistingSessions() {
+  try {
+    const waliRaw = localStorage.getItem(WALI_SESSION_KEY);
+    if (waliRaw) {
+      const w = JSON.parse(waliRaw);
+      if (w && w.nis && (w.token || w.pin)) {
+        window.location.replace('walisantri.html');
+        return;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const admRaw = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (admRaw) {
+      const a = JSON.parse(admRaw);
+      const role = String((a && a.user && a.user.role) || '').toUpperCase();
+      if (a && a.username && role) {
+        window.location.replace(role === 'KASIR' ? 'kasir.html' : 'admin.html');
+        return;
+      }
+    }
+  } catch (_) {}
+})();
+
+let activeRole = 'wali';
+
+const tabWali = document.getElementById('tabWali');
+const tabPengurus = document.getElementById('tabPengurus');
+const formWali = document.getElementById('formWaliLogin');
+const formPengurus = document.getElementById('formPengurusLogin');
+const formTitle = document.getElementById('formTitle');
+const formDesc = document.getElementById('formDesc');
+const alertEl = document.getElementById('loginAlert');
+const alertTextEl = document.getElementById('loginAlertText');
+const helpPopup = document.getElementById('helpPopup');
+const helpPopupTitle = document.getElementById('helpPopupTitle');
+const helpPopupDesc = document.getElementById('helpPopupDesc');
+const popupWaLink = document.getElementById('popupWaLink');
+
+function switchRole(role) {
+  activeRole = role === 'pengurus' ? 'pengurus' : 'wali';
+  hideAlert();
+
+  const isWali = activeRole === 'wali';
+  tabWali.classList.toggle('active', isWali);
+  tabWali.setAttribute('aria-selected', String(isWali));
+  tabPengurus.classList.toggle('active', !isWali);
+  tabPengurus.setAttribute('aria-selected', String(!isWali));
+
+  formWali.classList.toggle('hidden', !isWali);
+  formPengurus.classList.toggle('hidden', isWali);
+
+  if (isWali) {
+    formTitle.innerHTML = 'Selamat Datang <span>&#128075;</span>';
+    formDesc.textContent = 'Silakan login untuk melanjutkan';
+  } else {
+    formTitle.innerHTML = 'Login Pengurus <span>&#128075;</span>';
+    formDesc.textContent = 'Masuk menggunakan Username dan Password petugas';
+  }
+}
+
+function toggleSecret(inputId, iconId) {
+  const inp = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  const isPwd = inp.type === 'password';
+  inp.type = isPwd ? 'text' : 'password';
+  icon.className = isPwd ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+}
+
+function showAlert(msg) {
+  alertTextEl.textContent = msg;
+  alertEl.className = 'alert-box err';
+  alertEl.classList.remove('hidden');
+}
+
+window.hideAlert = function () {
+  alertEl.classList.add('hidden');
+};
+
+window.openHelpPopup = function (type) {
+  const nisVal = document.getElementById('waliNis').value.trim();
+  const userVal = document.getElementById('pengurusUsername').value.trim();
+  let pesan = "Assalamu'alaikum Pengurus, saya butuh bantuan akses akun Sangu Pecil.";
+
+  if (type === 'pin') {
+    helpPopupTitle.innerHTML = '<i class="fa-solid fa-lock"></i> Lupa PIN Santri';
+    helpPopupDesc.textContent = 'Lupa PIN kartu santri? Silakan hubungi pengurus pesantren untuk bantuan reset PIN.';
+    pesan = nisVal
+      ? `Assalamu'alaikum Pengurus, wali santri (NIS: ${nisVal}) lupa PIN dan butuh bantuan reset PIN Sangu Pecil.`
+      : "Assalamu'alaikum Pengurus, wali santri lupa PIN dan butuh bantuan reset PIN Sangu Pecil.";
+  } else if (type === 'password') {
+    helpPopupTitle.innerHTML = '<i class="fa-solid fa-key"></i> Lupa Password Pengurus';
+    helpPopupDesc.textContent = 'Lupa password akun pengurus? Silakan hubungi koordinator pesantren untuk pengaturan ulang password.';
+    pesan = userVal
+      ? `Assalamu'alaikum Pengurus, akun (${userVal}) lupa password dan butuh bantuan reset password Sangu Pecil.`
+      : "Assalamu'alaikum Pengurus, akun pengurus lupa password dan butuh bantuan reset password Sangu Pecil.";
+  } else {
+    helpPopupTitle.innerHTML = '<i class="fa-solid fa-user-plus"></i> Belum Punya Akun';
+    helpPopupDesc.textContent = 'Belum memiliki akses akun Sangu Pecil? Silakan hubungi pengurus pesantren untuk pendaftaran akun.';
+    pesan = activeRole === 'pengurus'
+      ? "Assalamu'alaikum Pengurus, saya ingin mengajukan pembuatan akun pengurus Sangu Pecil."
+      : "Assalamu'alaikum Pengurus, wali santri ingin mengajukan akses akun Sangu Pecil.";
+  }
+
+  popupWaLink.href = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(pesan)}`;
+  helpPopup.classList.remove('hidden');
+};
+
+window.closeHelpPopup = function () {
+  helpPopup.classList.add('hidden');
+};
+
+helpPopup.addEventListener('click', closeHelpPopup);
+
+// LOGIN WALI SANTRI -> Simpan token & cache awal (tanpa simpan PIN mentah)
+formWali.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  hideAlert();
+
+  const nis = document.getElementById('waliNis').value.trim();
+  const pin = document.getElementById('waliPin').value.trim();
+  const remember = document.getElementById('rememberWali').checked;
+  const btn = document.getElementById('btnLoginWali');
+
+  if (!nis || !pin) {
+    showAlert('NIS santri dan PIN wajib diisi.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memverifikasi...</span>';
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'loginWali', nis, pin })
+    });
+    const json = await res.json();
+
+    if (!json || !json.ok) {
+      throw new Error((json && json.message) || 'NIS atau PIN santri tidak sesuai.');
+    }
+
+    // Bersihkan sesi pengurus agar peran tidak pernah tertukar
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+
+    const payload = JSON.stringify({
+      nis,
+      token: json.session_token,
+      remember,
+      cachedData: {
+        santri: json.santri,
+        riwayat: json.riwayat || [],
+        topup: json.topup || [],
+        kas_bulanan: json.kas_bulanan || []
+      }
+    });
+
+    if (remember) {
+      localStorage.setItem(WALI_SESSION_KEY, payload);
+      sessionStorage.removeItem(WALI_SESSION_KEY);
+    } else {
+      sessionStorage.setItem(WALI_SESSION_KEY, payload);
+      localStorage.removeItem(WALI_SESSION_KEY);
+    }
+
+    window.location.replace('walisantri.html');
+  } catch (err) {
+    showAlert(err.message || 'Gagal login wali santri.');
+    btn.disabled = false;
+    btn.innerHTML = '<span>Login</span> <i class="fa-solid fa-arrow-right"></i>';
+  }
+});
+
+// LOGIN PENGURUS -> Routing otomatis ADMIN ke admin.html, KASIR ke kasir.html
+formPengurus.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  hideAlert();
+
+  const username = document.getElementById('pengurusUsername').value.trim();
+  const password = document.getElementById('pengurusPassword').value.trim();
+  const remember = document.getElementById('rememberPengurus').checked;
+  const btn = document.getElementById('btnLoginPengurus');
+
+  if (!username || !password) {
+    showAlert('Username dan Password wajib diisi.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memverifikasi...</span>';
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'loginAdmin', username, password })
+    });
+    const json = await res.json();
+
+    if (!json || !json.ok) {
+      throw new Error((json && json.message) || 'Username atau Password tidak sesuai.');
+    }
+
+    // Bersihkan sesi wali agar peran tidak pernah tertukar
+    localStorage.removeItem(WALI_SESSION_KEY);
+    sessionStorage.removeItem(WALI_SESSION_KEY);
+
+    const userObj = json.user || { username, role: 'ADMIN' };
+    const role = String(userObj.role || 'ADMIN').toUpperCase();
+
+    const payload = JSON.stringify({
+      username: userObj.username || username,
+      user: userObj,
+      remember
+    });
+
+    if (remember) {
+      localStorage.setItem(ADMIN_SESSION_KEY, payload);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } else {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, payload);
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+
+    window.location.replace(role === 'KASIR' ? 'kasir.html' : 'admin.html');
+  } catch (err) {
+    showAlert(err.message || 'Gagal login pengurus.');
+    btn.disabled = false;
+    btn.innerHTML = '<span>Login</span> <i class="fa-solid fa-arrow-right"></i>';
+  }
+});
+</script>
+</body>
+</html>
