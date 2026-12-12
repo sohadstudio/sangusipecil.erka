@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#146c49" />
-  <title>Portal Wali Santri - Sangu Pecil</title>
+  <title>Wali Santri SiPecil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1243,7 +1243,7 @@
     <header class="top-header">
       <img
         class="header-brand-logo"
-        src="https://raw.githubusercontent.com/sohadstudio/asetsangupecil/main/sangupecilputih.png"
+        src="https://raw.githubusercontent.com/sohadstudio/sangusipecil.erka/main/Sangu%20SiPecil%20Putih.png"
         alt="Sangu Pecil"
       />
       <button id="waliStatusKartu" type="button" class="header-status-pill" title="Ketuk untuk memperbarui data">
@@ -2911,7 +2911,7 @@
     document.getElementById('btnQuickBantuan').addEventListener('click', () => {
       const s = waliState.santri || currentSession || {};
       const msg = [
-        `Assalamu'alaikum Admin / Pengurus PPS. NU Raden Keunyeup,`,
+        `Assalamu'alaikum Ustadz / Pengurus PPS. NU Raden Keunyeup,`,
         `Saya wali santri dari:`,
         `• Nama Santri: ${s.nama || '-'}`,
         `• NIS: ${s.nis || '-'}`,
@@ -2963,7 +2963,7 @@
       const totalText = nominalVal > 0 ? formatRp(totalBayarVal) : '(belum diisi)';
 
       const lines = [
-        `Assalamu'alaikum Pengurus Pondok,`,
+        `Assalamu'alaikum Ustadz,`,
         `Saya wali santri ingin konfirmasi pengajuan Setor Tunai Sangu Pecil:`,
         `• Nama Santri: ${s.nama || '-'}`,
         `• NIS: ${s.nis || '-'}`,
@@ -3410,7 +3410,7 @@
       const metode = document.getElementById('kasMetodeBayar').value;
 
       const lines = [
-        `Assalamu'alaikum Pengurus Pondok,`,
+        `Assalamu'alaikum Ustadz,`,
         `Saya wali santri ingin konfirmasi pembayaran Syahriah:`,
         `• Nama Santri: ${s.nama || '-'}`,
         `• NIS: ${s.nis || '-'}`,
